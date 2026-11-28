@@ -1,0 +1,10 @@
+id = "2.3-ex2"
+kind = "fill-the-gap"
+minutes = 12
+task = "Fill the gaps in `Pipeline`, a list of text steps run in order: `step` stores a closure, `run` feeds each step the previous step's output, and `prefix(tag)` returns a closure that puts `tag` in front."
+hints = ["`step`: `self.steps.push(Box::new(step)); self`.", "`run`: start from `text.to_string()` and call each step on the result; `fold` or a loop with `let mut s` both work.", "`prefix` must return a closure that outlives the function, so it needs `move |s| format!(\"{tag}{s}\")`."]
+
+[why]
+q = "Why does `prefix` need `move`?"
+options = ["To make it faster", "`tag` is a local of `prefix`; without `move` the returned closure would borrow something that is gone once `prefix` returns", "Box requires move", "Strings can't be borrowed"]
+answer = 1

@@ -1,0 +1,2 @@
+task = "Write `Rules`, a list of checks for a cue. `add` stores any closure that returns `Some(message)` for a problem; `check` runs every rule in the order added and collects the messages."
+required = ["Box<dyn Fn"]

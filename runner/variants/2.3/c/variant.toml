@@ -1,0 +1,2 @@
+task = "Sort cues with closures, no trait impls: `by_speaker` orders by speaker, then start time; `longest_first` orders by character count, longest first, keeping the original order for ties."
+banned = ["impl Ord", "impl PartialOrd", "derive(PartialOrd", "derive(Debug, PartialEq, PartialOrd"]

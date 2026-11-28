@@ -1,0 +1,11 @@
+id = "2.3-ex4"
+kind = "mixed"
+minutes = 15
+task = "Write the generic `group_by(items, key)`: a BTreeMap from each key the closure returns to the items with that key, in their original order. Then use it for `by_second` and `by_speaker`."
+interleaves = "2.2"
+hints = ["Bounds: `where K: Ord, F: Fn(&T) -> K`. BTreeMap keys need Ord (2.2); the closure maps an item to its key.", "Loop over `items` (it's owned, so you can move each one in): `m.entry(key(&x)).or_default().push(x)`.", "`by_second` is one line: `group_by(cues, |c| c.start_ms / 1000)`."]
+
+[why]
+q = "Why does `key` take `&T` rather than `T`?"
+options = ["References are faster", "`group_by` still needs the item after computing its key, to push it into the map; taking T would move it into the closure", "BTreeMap needs references", "Closures can't take owned values"]
+answer = 1

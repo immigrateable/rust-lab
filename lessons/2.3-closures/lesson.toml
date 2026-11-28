@@ -1,0 +1,93 @@
+id = "2.3"
+title = "Closures"
+phase = 2
+week = 6
+prereqs = ["2.2"]
+try_reveal = "The closure borrows `ms`, but `ms` is a local of `shifter` and dies when the function returns, while the closure lives on in `later`. Write `move |t| t + ms`: the closure then owns its own copy of `ms`. Returning a closure almost always needs `move`."
+
+[learn_check]
+q = "`let mut n = 0; let mut add = |x| n += x; add(2); add(3);` Then `n` is?"
+options = ["0: closures get copies", "5: the closure borrows n mutably and changes it", "3", "Compile error: closures can't change variables"]
+answer = 1
+explain = "Without `move`, a closure borrows what it uses. Changing `n` makes it an FnMut closure, so `add` must be `let mut`."
+
+[[review]]
+q = "Which trait does a closure implement if it only reads what it captures?"
+options = ["Only FnOnce", "Fn (and so also FnMut and FnOnce)", "Only FnMut", "None"]
+answer = 1
+
+[[review]]
+q = "What does `move` before a closure do?"
+options = ["Makes it run on another thread", "The closure takes ownership of the variables it uses, instead of borrowing them", "Moves the closure into a Box", "Makes it FnOnce"]
+answer = 1
+
+[[review]]
+q = "`fn apply<F: FnMut(u32)>(mut f: F)`. Why `mut f`?"
+options = ["Style only", "Calling an FnMut changes its captured state, which needs a mutable binding", "F is a reference", "To allow cloning f"]
+answer = 1
+
+[[review]]
+q = "How do you keep several different closures in one Vec?"
+options = ["`Vec<impl Fn()>`", "`Vec<Box<dyn Fn()>>`: each closure is its own type, so box them behind one trait object", "`Vec<fn()>` always works", "You can't"]
+answer = 1
+
+[[review]]
+q = "`cues.sort_by_key(|c| c.start_ms)` What is `|c| c.start_ms`?"
+options = ["A macro", "A closure that maps each cue to the key to sort by", "A lifetime", "A pattern"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0373]: closure may outlive the current function, but it borrows `limit`. Fix?"
+options = ["Add a lifetime", "Put `move` before the closure so it owns `limit`", "Make limit static", "Use Box<dyn Fn>"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0594]: cannot assign to `total`, as it is a captured variable in a `Fn` closure. The function takes `F: Fn(&Cue)`. Fix?"
+options = ["Make total a reference", "Change the bound to `F: FnMut(&Cue)` and take `mut f: F`", "Use `move`", "Clone total"]
+answer = 1
+
+[[prove_questions]]
+q = "What does this print?"
+code = """
+let mut calls = 0;
+let mut tick = || { calls += 1; calls };
+tick();
+tick();
+println!("{}", tick());"""
+options = ["1", "3", "0", "Compile error"]
+answer = 1
+
+[[prove_questions]]
+q = "A closure does `drop(name)` on a captured String. Which trait is the most it implements?"
+options = ["Fn", "FnOnce only: it gives away what it captured, so it can run once", "FnMut", "Copy"]
+answer = 1
+
+[[prove_questions]]
+q = "Which signature returns a closure without a Box?"
+options = ["`fn f() -> Fn(u64) -> u64`", "`fn f() -> impl Fn(u64) -> u64`", "`fn f() -> dyn Fn(u64) -> u64`", "`fn f() -> &Fn(u64) -> u64`"]
+answer = 1
+
+[[prove_questions]]
+q = "`let f = |x| x + 1; f(2u8); f(2u32);` What happens?"
+options = ["Both calls work", "Compile error: the first call fixes x as u8, and a closure isn't generic", "Returns 3 twice", "Runtime panic"]
+answer = 1
+
+[[cards]]
+front = "Closure that reads a captured value?"
+back = "`let min = 1_000; let long = |c: &Cue| c.end_ms - c.start_ms >= min;` (Fn)"
+
+[[cards]]
+front = "Fn vs FnMut vs FnOnce?"
+back = "Fn: only reads captures. FnMut: changes them (needs `mut`). FnOnce: gives them away, runs once. Every closure is at least FnOnce."
+
+[[cards]]
+front = "Take a closure as an argument?"
+back = "`fn count_if<T>(xs: &[T], pred: impl Fn(&T) -> bool)` or `<F: Fn(&T) -> bool>`"
+
+[[cards]]
+front = "Return a closure?"
+back = "`fn shifter(ms: u64) -> impl Fn(u64) -> u64 { move |t| t + ms }`"
+
+[[cards]]
+front = "Store different closures together?"
+back = "`Vec<Box<dyn Fn(&str) -> String>>`, then `steps.push(Box::new(|s| s.trim().into()))`"

@@ -1,0 +1,1 @@
+task = "Write `memoize(f)`: it returns a closure that gives the same answers as `f`, but calls `f` only once per input and remembers the result."

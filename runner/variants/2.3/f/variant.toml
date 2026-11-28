@@ -1,0 +1,1 @@
+task = "Write two closure combinators: `then(f, g)` returns a closure that runs `f`, then `g` on its result, for any types; `repeat(f, n)` returns one that applies `f` n times."

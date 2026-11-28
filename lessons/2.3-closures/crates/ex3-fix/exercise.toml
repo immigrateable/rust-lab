@@ -1,0 +1,10 @@
+id = "2.3-ex3"
+kind = "fix-the-bug"
+minutes = 10
+task = "Neither `total_chars` nor `speakers` compiles: their closures change local variables, but `each_cue` only accepts closures that read. Fix `each_cue` (and nothing in the two callers) so both work."
+hints = ["Read the error: E0594 \"captured variable in a `Fn` closure\" means the bound is too strict.", "Change the bound to `F: FnMut(&Cue)`. Calling an FnMut changes it, so the parameter must be `mut f: F`."]
+
+[why]
+q = "Why couldn't `each_cue` keep `F: Fn(&Cue)`?"
+options = ["Fn closures can't take references", "Fn promises the closure only reads its captures; `n += ...` and `seen.push(...)` change them, which is FnMut", "Fn is only for functions", "Fn closures must be `move`"]
+answer = 1

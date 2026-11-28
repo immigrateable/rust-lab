@@ -1,0 +1,1 @@
+task = "Write `numberer(first)`: it returns a closure that, each time it's called with a line, returns that line numbered (\"1. hola\", \"2. adiós\", ...), starting at `first`. Two numberers count separately."

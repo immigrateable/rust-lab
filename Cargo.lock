@@ -37,6 +37,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "clo-fill"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "clo-fnmut"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "clo-mixed"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "clo-parsons"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
 name = "coll-dedupe"
 version = "0.1.0"
 dependencies = [
@@ -477,6 +505,13 @@ dependencies = [
 
 [[package]]
 name = "try-basics"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "try-closures"
 version = "0.1.0"
 dependencies = [
  "testkit",

@@ -1,0 +1,1 @@
+task = "Write two closure factories: `offset(ms)` returns a closure that moves a time by `ms` (never below 0), and `scale(pct)` returns one that multiplies a time by `pct` percent."
