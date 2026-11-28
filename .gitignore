@@ -2,5 +2,4 @@ target/
 .course/
 work/prove-*/
 work/verify-*/
-work/gate-*/
 mutants.out*/

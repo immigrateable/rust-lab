@@ -124,10 +124,6 @@ impl Catalog {
             .iter()
             .find_map(|l| l.exercises.iter().find(|e| e.meta.id == id).map(|e| (l, e)))
     }
-
-    pub fn phase_name(&self, n: u32) -> &str {
-        self.phases.get(&n.to_string()).map_or("", String::as_str)
-    }
 }
 
 fn read(p: &Path) -> Result<String, String> {

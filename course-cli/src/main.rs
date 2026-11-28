@@ -3,9 +3,6 @@
 mod catalog;
 mod check;
 mod commands;
-mod date;
-mod progress;
-mod quiz;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -23,13 +20,7 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let mut prog = progress::Progress::load(&root);
-    let result = commands::run(&args, &root, &cat, &mut prog);
-    if let Err(e) = prog.save(&root) {
-        eprintln!("Could not save progress: {e}");
-        return ExitCode::FAILURE;
-    }
-    match result {
+    match commands::run(&args, &root, &cat) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("{e}");
