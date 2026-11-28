@@ -51,7 +51,10 @@ pub fn run(args: &[String], root: &Path, cat: &Catalog, prog: &mut Progress) -> 
         "check" => check(root, cat, prog, arg, flag("--watch")),
         "export" => export(root, cat),
         "hint" => hint(root, cat, prog, flag("--solution")),
-        "prove" => prove(root, cat, prog, arg),
+        "prove" => match (arg, args.get(2)) {
+            (Some(skill), Some(variant)) => prove_named(root, cat, skill, variant),
+            _ => prove(root, cat, prog, arg),
+        },
         "gate" => gate(root, cat, prog, &args[1..]),
         "review" => {
             review(cat, prog);
@@ -662,6 +665,11 @@ fn check(
     id: Option<&str>,
     watch: bool,
 ) -> Result<(), String> {
+    if let Some(id) = id
+        && let Some(rest) = id.strip_prefix("prove-")
+    {
+        return check_prove_id(root, cat, rest, watch);
+    }
     if let Some(id) = id {
         cat.exercise(id)
             .ok_or_else(|| format!("No exercise `{id}`. Ids look like 1.1-ex2."))?;
@@ -940,6 +948,64 @@ pub fn pass_code(id: &str) -> String {
         .map(|i| char::from(ALPHA[usize::try_from((h >> (i * 16)) % 24).unwrap_or(0)]))
         .collect();
     format!("{id}-{letters}")
+}
+
+fn find_variant<'a>(cat: &'a Catalog, skill: &str, name: &str) -> Result<&'a Variant, String> {
+    cat.lesson(skill)
+        .ok_or_else(|| format!("No skill `{skill}`."))?
+        .variants
+        .iter()
+        .find(|v| v.name == name)
+        .ok_or_else(|| format!("Skill {skill} has no variant `{name}`."))
+}
+
+/// Page mode: the page picks the unseen variant; this only builds its crate.
+fn prove_named(root: &Path, cat: &Catalog, skill: &str, name: &str) -> Result<(), String> {
+    let v = find_variant(cat, skill, name)?;
+    let dir = prove_dir(root, skill, name);
+    if !dir.exists() {
+        let crate_name = dir
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        make_crate(&dir, &crate_name, v)?;
+    }
+    println!(
+        "Prove {skill} ({name}). No hints; tests are hidden.\n\n{}\n\nOpen: {}\nThen: cargo course check prove-{skill}-{name} --watch",
+        v.meta.task,
+        rel(root, &dir.join("src/lib.rs"))
+    );
+    Ok(())
+}
+
+/// Page mode: grades `prove-<skill>-<variant>` and prints its pass code. Records nothing locally.
+fn check_prove_id(root: &Path, cat: &Catalog, rest: &str, watch: bool) -> Result<(), String> {
+    let (skill, name) = rest
+        .rsplit_once('-')
+        .ok_or("Prove ids look like prove-1.1-a.")?;
+    let v = find_variant(cat, skill, name)?;
+    let dir = prove_dir(root, skill, name);
+    if !dir.exists() {
+        return Err(format!("Build it first: cargo course prove {skill} {name}"));
+    }
+    loop {
+        println!(
+            "Checking prove-{skill}-{name} … ({})",
+            rel(root, &dir.join("src/lib.rs"))
+        );
+        match check_variant(root, &dir, v)? {
+            Verdict::Pass => {
+                let id = format!("prove-{skill}-{name}");
+                println!("✓ Passes\nPASS {id}  code: {}", pass_code(&id));
+                return Ok(());
+            }
+            Verdict::Fail { stage, first } => println!("✗ {stage}\n{first}"),
+        }
+        if !watch {
+            return Ok(());
+        }
+        wait_for_change(&dir);
+    }
 }
 
 /// Everything the page build needs, as JSON on stdout (site/build.js reads it).
