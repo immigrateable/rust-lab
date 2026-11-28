@@ -1,0 +1,2 @@
+task = "Write `flip(p)` and `css(p)` for subtitle positions: Top and Bottom swap; `At { x, y }` keeps x and becomes y = 100 - y. `css` gives \"top: 0\", \"bottom: 0\" or \"left: x%; top: y%\". No `_ =>` catch-all."
+banned = ["_ =>"]

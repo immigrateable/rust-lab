@@ -1,0 +1,1 @@
+task = "Write `is_prime(n)`: true when n has exactly two divisors. 0 and 1 are not prime, 2 and 97 are, 91 (7 × 13) is not. Checking up to 1,000,003 must be fast."

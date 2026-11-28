@@ -1,0 +1,2 @@
+task = "`close_with` should add an end line and return the length of the first line. It doesn't compile (E0502). Fix it without copying."
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", ".to_vec()"]

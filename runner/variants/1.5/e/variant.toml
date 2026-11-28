@@ -1,0 +1,5 @@
+task = "Write `load(text)` with anyhow: read `key=value` lines into `Settings { volume, speed }`. A missing key bails with \"missing volume\" (or speed); a bad value shows as `line 2 \"speed=fast\": invalid digit found in string` under `{:#}`. No unwrap, expect or panic."
+banned = [".unwrap()", ".expect(", "panic!", "unreachable!"]
+
+[dependencies]
+anyhow = "1"

@@ -1,0 +1,2 @@
+task = "Write `reverse_digits(n)`: the decimal digits of n in reverse order, using arithmetic only. `reverse_digits(1230)` is 321, `reverse_digits(0)` is 0."
+banned = [".to_string()", "format!", ".chars()"]

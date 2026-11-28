@@ -1,0 +1,2 @@
+task = "Write `initials(name)`: the uppercased first letter of each word. \"ana maría lópez\" is \"AML\", \"élodie\" is \"É\". Allocate exactly once."
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", "format!"]

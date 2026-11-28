@@ -1,0 +1,2 @@
+task = "Write `first_chars(s, n)`: the first n characters (not bytes) of `s`, borrowed. `first_chars(\"ñandú\", 3)` is \"ñan\"; n past the end gives all of `s`. No allocation."
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", "format!"]

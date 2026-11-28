@@ -1,0 +1,5 @@
+task = "Write `parse_stamp(s)` returning `Result<u32, StampError>`: \"01:30\" is Ok(90) seconds. No ':' is `NoColon`; a non-number part is `Number` (via #[from] and `?`); seconds of 60 or more is `Seconds`. No unwrap, expect or panic."
+banned = [".unwrap()", ".expect(", "panic!", "unreachable!"]
+
+[dependencies]
+thiserror = "2"

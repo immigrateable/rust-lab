@@ -1,0 +1,1 @@
+task = "Write `gcd(a, b)`: the greatest common divisor, using a loop (Euclid: replace (a, b) with (b, a % b) until b is 0). `gcd(12, 18)` is 6, `gcd(7, 0)` is 7."

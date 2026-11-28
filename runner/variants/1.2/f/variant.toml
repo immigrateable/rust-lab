@@ -1,0 +1,2 @@
+task = "Write `unquote(s)`: trim `s`, then remove one surrounding pair of \"...\" or «...» if present, borrowed. A lone quote stays. No allocation."
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", "format!"]

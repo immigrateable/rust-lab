@@ -1,0 +1,2 @@
+task = "`loud_lines` should count lines with at least 3 uppercase letters. It doesn't compile (E0507). Fix it without copying; keep `loud_lines`'s signature."
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", ".to_vec()"]

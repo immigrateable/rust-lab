@@ -1,0 +1,1 @@
+task = "Write `word_lines(text)`: for each word, the 1-based numbers of the lines it appears on, ascending, each line once. Words keyed in alphabetical order."

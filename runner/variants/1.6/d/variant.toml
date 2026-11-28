@@ -1,0 +1,1 @@
+task = "Re-export with `pub use` so users write `variant::Cue` and `variant::render`, and make the `formats` module private."

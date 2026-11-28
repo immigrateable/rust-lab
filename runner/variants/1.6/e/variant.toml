@@ -1,0 +1,1 @@
+task = "The paths inside `player` are wrong, so it doesn't compile. Fix them with `crate::` and `super::` so users get `variant::Clip`, `variant::player::end_of` and `variant::player::controls::skip`, and keep `model` private."

@@ -1,0 +1,2 @@
+task = "Write `parse_color(s)` for the caption color setting: \"#ff8800\" becomes `Color { r: 255, g: 136, b: 0 }`; anything that is not '#' plus 6 hex digits is None. No unwrap, expect or panic."
+banned = [".unwrap()", ".expect(", "panic!"]

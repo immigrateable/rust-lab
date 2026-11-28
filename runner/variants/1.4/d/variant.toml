@@ -1,0 +1,1 @@
+task = "Write `speakers(lines)`: each speaker (text before ':') once, in order of first appearance, borrowed. Lines without ':' are skipped. 100,000 lines must take under 2 seconds."

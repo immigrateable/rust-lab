@@ -1,0 +1,2 @@
+task = "Without thiserror: implement `Display` and `std::error::Error` for `RateError` by hand (with `source()` for the parse error), add `From<ParseIntError>`, and write `parse_rate(s)` using `?`. No unwrap, expect or panic."
+banned = [".unwrap()", ".expect(", "panic!", "unreachable!", "thiserror"]

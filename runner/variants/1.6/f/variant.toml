@@ -1,0 +1,1 @@
+task = "Users must not read or change `Library.items`, but the `stats` module still needs it. Narrow its visibility with `pub(crate)` and add a public `count()`."

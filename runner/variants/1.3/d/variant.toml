@@ -1,0 +1,1 @@
+task = "Write a `Span` type where start is always before end: private fields, `Span::new(start_ms, end_ms) -> Option<Span>`, `len()`, and `shift(self, delta_ms: i64) -> Option<Span>` (None if it would start below 0). Building one from outside must not compile."

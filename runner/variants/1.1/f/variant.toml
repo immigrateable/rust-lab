@@ -1,0 +1,2 @@
+task = "`longest_speaker` should return the longest speaker name (the text before the first ':'), borrowed from the input. It doesn't compile (E0515). Fix it so nothing is copied."
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", ".to_vec()"]
