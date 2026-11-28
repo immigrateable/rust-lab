@@ -1,0 +1,2 @@
+task = "Write `numbered` (the non-blank texts as numbered lines, numbers counting only kept lines) and `word_count` (all words across the cues). No loops: adapters only."
+banned = ["for ", "while ", "loop {"]

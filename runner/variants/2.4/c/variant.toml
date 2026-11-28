@@ -1,0 +1,2 @@
+task = "Write `parse_ranges`: one `start-end` range per line, blank lines skipped, and on the first bad line an error naming its line number. No loops: one iterator chain."
+banned = ["for ", "while ", "loop {"]

@@ -1,0 +1,10 @@
+id = "2.4-ex3"
+kind = "fix-the-bug"
+minutes = 10
+task = "Two bugs. `parse_starts` doesn't compile; `gaps` compiles but its answers are wrong. Fix both, keeping each as one iterator chain."
+hints = ["E0277 \"a value of type `Vec<u64>` cannot be built from an iterator over elements of type `Result<..>`\": collect straight into the return type, `Result<Vec<u64>, ParseIntError>`. It stops at the first Err.", "`gaps` pairs each cue with itself. Pair each cue with the next one: `cues.iter().zip(cues.iter().skip(1))`, or `cues.windows(2)`."]
+
+[why]
+q = "What does `.collect::<Result<Vec<u64>, E>>()` do on an iterator of `Result<u64, E>`?"
+options = ["Keeps the Errs inside the Vec", "Gives Ok(all values) if every item is Ok, else the first Err, and stops there", "Panics on an Err", "Skips the Errs"]
+answer = 1

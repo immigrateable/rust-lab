@@ -1,0 +1,2 @@
+task = "Make `Frames` an iterator over `(frame number, start ms)` for a clip of `duration_ms` at `fps` frames a second, then write `frame_at` with adapters on it."
+required = ["impl Iterator for Frames"]

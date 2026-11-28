@@ -1,0 +1,91 @@
+id = "2.4"
+title = "Iterators"
+phase = 2
+week = 6
+prereqs = ["2.3"]
+try_reveal = "`map` doesn't build a Vec. It returns an iterator (a `Map<Iter<Cue>, closure>`) that hasn't done any work yet. Add `.collect()` at the end: it runs the chain and builds whatever type you asked for, here `Vec<u64>`."
+
+[learn_check]
+q = "`let v = vec![1, 2, 3]; let it = v.iter().map(|x| { println!(\"{x}\"); x * 2 });` How many lines does this print?"
+options = ["3", "0: map is lazy and nothing consumed `it`", "1", "6"]
+answer = 1
+explain = "Adapters only describe the work. The closure runs when a consumer such as `collect`, `sum` or a `for` loop asks `it` for items."
+
+[[review]]
+q = "Which one runs an iterator chain?"
+options = ["`.map(...)`", "`.collect()`: a consumer pulls every item through the chain", "`.filter(...)`", "`.iter()`"]
+answer = 1
+
+[[review]]
+q = "`v.iter()` vs `v.into_iter()` on a `Vec<String>`?"
+options = ["Same thing", "`iter` lends `&String` and keeps v; `into_iter` moves the Strings out and uses v up", "`into_iter` is faster and keeps v", "`iter` clones each String"]
+answer = 1
+
+[[review]]
+q = "What must you write to make your own type an iterator?"
+options = ["Every adapter", "`type Item` and `fn next(&mut self) -> Option<Self::Item>`", "`impl IntoIterator` only", "A `Vec` field"]
+answer = 1
+
+[[review]]
+q = "`cues.iter().max_by_key(|c| c.end_ms)` returns?"
+options = ["A `&Cue`", "An `Option<&Cue>`: None when cues is empty", "A u64", "A Vec"]
+answer = 1
+
+[[review]]
+q = "Pair each cue with the one after it?"
+options = ["`cues.iter().zip(cues.iter())`", "`cues.iter().zip(cues.iter().skip(1))` or `cues.windows(2)`", "`cues.iter().enumerate()`", "`cues.iter().rev()`"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0308]: mismatched types: expected `Vec<u64>`, found `Map<Iter<'_, Cue>, ...>`. Fix?"
+options = ["Add a type annotation to the closure", "Add `.collect()` at the end of the chain", "Use `into_iter`", "Box the iterator"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0277]: a value of type `Vec<u64>` cannot be built from an iterator over elements of type `Result<u64, ParseIntError>`. The function returns `Result<Vec<u64>, ParseIntError>`. Fix?"
+options = ["Call `.unwrap()` inside map", "Collect straight into `Result<Vec<u64>, ParseIntError>`: it gives the first Err or all the values", "Use `filter_map`", "Change the return type to Vec"]
+answer = 1
+
+[[prove_questions]]
+q = "What does this print?"
+code = """
+let v = [3, 1, 4, 1, 5];
+let n: Vec<i32> = v.iter().filter(|&&x| x > 1).map(|x| x * 10).take(2).collect();
+println!("{n:?}");"""
+options = ["[30, 10]", "[30, 40]", "[30, 40, 50]", "[10, 10]"]
+answer = 1
+
+[[prove_questions]]
+q = "Which is the best signature for a function that returns cues' texts lazily, without building a Vec?"
+options = ["`fn texts(cues: &[Cue]) -> Vec<&str>`", "`fn texts(cues: &[Cue]) -> impl Iterator<Item = &str>`", "`fn texts(cues: &[Cue]) -> Iterator<&str>`", "`fn texts(cues: &[Cue]) -> dyn Iterator`"]
+answer = 1
+
+[[prove_questions]]
+q = "`let v = vec![String::from(\"a\")]; for s in v { } println!(\"{}\", v.len());` What happens?"
+options = ["Prints 1", "Compile error: `for s in v` calls into_iter, which moves v; use `for s in &v`", "Prints 0", "Runtime panic"]
+answer = 1
+
+[[prove_questions]]
+q = "In `impl Iterator for Ticks`, what does returning `None` from `next` mean?"
+options = ["Skip this item", "The iterator is finished; consumers stop asking", "An error happened", "Start again from the beginning"]
+answer = 1
+
+[[cards]]
+front = "Map, filter, collect?"
+back = "`cues.iter().filter(|c| c.ok).map(|c| c.ms).collect::<Vec<_>>()`"
+
+[[cards]]
+front = "Index with each item?"
+back = "`for (i, c) in cues.iter().enumerate() { ... }`"
+
+[[cards]]
+front = "Parse every line or fail?"
+back = "`text.lines().map(|l| l.parse::<u64>()).collect::<Result<Vec<_>, _>>()`"
+
+[[cards]]
+front = "Your own iterator?"
+back = "`impl Iterator for T { type Item = u64; fn next(&mut self) -> Option<u64> { ... } }`"
+
+[[cards]]
+front = "Return a chain without a Vec?"
+back = "`fn texts(cues: &[Cue]) -> impl Iterator<Item = &str> { cues.iter().map(|c| c.text.as_str()) }`"

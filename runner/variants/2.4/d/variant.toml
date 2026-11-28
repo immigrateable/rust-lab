@@ -1,0 +1,3 @@
+task = "Write `gaps`, which returns the silences between neighbouring cues as a lazy iterator (no Vec), and `longest_gap` on top of it. No loops."
+banned = ["for ", "while ", "loop {", "Vec"]
+required = ["impl Iterator"]

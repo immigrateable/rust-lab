@@ -190,6 +190,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "iter-fill"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "iter-fix"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "iter-mixed"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "iter-parsons"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -533,6 +561,13 @@ dependencies = [
 
 [[package]]
 name = "try-generics"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "try-iterators"
 version = "0.1.0"
 dependencies = [
  "testkit",

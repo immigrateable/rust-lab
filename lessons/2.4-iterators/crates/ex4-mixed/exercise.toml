@@ -1,0 +1,12 @@
+id = "2.4-ex4"
+kind = "mixed"
+minutes = 15
+task = "Write `words` (an iterator over a text's words, lowercased, with punctuation trimmed off), then `top_words` and `vocabulary` on top of it. Loops are banned: use adapters."
+interleaves = "1.4"
+banned = ["for ", "while ", "loop {"]
+hints = ["`words`: `text.split_whitespace().map(|w| w.trim_matches(|ch: char| !ch.is_alphanumeric()).to_lowercase()).filter(|w| !w.is_empty())`. In edition 2024 the returned `impl Iterator` may borrow `text` without extra syntax.", "Counting without a loop (1.4): `.fold(HashMap::new(), |mut m, w| { *m.entry(w).or_insert(0) += 1; m })`, over `cues.iter().flat_map(|c| words(&c.text))`.", "Turn the map into a Vec, sort with `b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0))`, then `.into_iter().take(n).collect()`. `vocabulary` collects the words into a `HashSet` and takes `.len()`."]
+
+[why]
+q = "Why does `top_words` call `cues.iter().flat_map(|c| words(&c.text))` and not `.map(...)`?"
+options = ["flat_map is faster", "Each cue gives an iterator of words; flat_map joins them into one stream of words, map would give a stream of iterators", "map can't call functions", "flat_map sorts the words"]
+answer = 1

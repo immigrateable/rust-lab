@@ -1,0 +1,2 @@
+task = "Write `merge`: two cue tracks, each sorted by start, merged into one sorted track in a single pass. Sorting is banned; `peekable` lets you look at the next cue of each track without taking it."
+banned = ["sort", "BinaryHeap", "BTree"]

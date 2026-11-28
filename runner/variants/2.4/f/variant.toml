@@ -1,0 +1,2 @@
+task = "Write `running_end` (where each cue ends if they play back to back) and `fits` (how many cues from the start fit in a time limit), each as one chain. Loops are banned; `scan` keeps a running value."
+banned = ["for ", "while ", "loop {", "let mut"]
