@@ -1,0 +1,1 @@
+task = "Implement the `Clip` trait for `Silence` and `Speech` (300 ms per word), then write `total_ms(clips: &[Box<dyn Clip>])`: the sum of every clip's length."

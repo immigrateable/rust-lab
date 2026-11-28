@@ -1,0 +1,2 @@
+task = "Implement `FromStr` for `Speed`: \"1.5x\" parses to `Speed(150)` (percent). A missing 'x' is `NoX`, a bad number is `Bad`, anything outside 0.5x..=2x is `OutOfRange`. No unwrap, expect or panic."
+banned = [".unwrap()", ".expect(", "panic!", "unreachable!"]

@@ -1,0 +1,10 @@
+id = "2.1-ex3"
+kind = "fix-the-bug"
+minutes = 12
+task = "`default_filters` doesn't compile (E0308): one Vec can't hold a MaxLen and a NoBrackets. Return `Vec<Box<dyn Filter>>` and make `apply` take `&[Box<dyn Filter>]`."
+hints = ["Change the return type first, then box each value: `Box::new(MaxLen(42))`.", "`apply` keeps its body; only the type of `filters` changes. Calling `f.keep(line)` on a `Box<dyn Filter>` works as is."]
+
+[why]
+q = "Why does `vec![MaxLen(42), NoBrackets]` fail even though both implement Filter?"
+options = ["Filter isn't public", "A Vec stores one concrete type; MaxLen and NoBrackets are different types with different sizes", "Unit structs can't go in a Vec", "Traits can't have methods"]
+answer = 1

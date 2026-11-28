@@ -1,0 +1,1 @@
+task = "Write the generic `Stack<T>`: `new`, `push`, `pop`, `peek`, `len` for every T, plus `render()` (items bottom to top, joined by \" > \") only when T implements Display."

@@ -1,0 +1,1 @@
+task = "Give the `Voice` trait a default `label()` that returns \"NAME:\" (the name uppercased, then a colon), implement `Voice` for `Narrator` (keeps the default) and `Character` (overrides it with \"name (actor):\")."

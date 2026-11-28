@@ -1,0 +1,12 @@
+id = "2.1-ex4"
+kind = "mixed"
+minutes = 15
+task = "Implement `FromStr` for `Cue` so `\"1500 Hola amigo\".parse::<Cue>()` works. No text is `MissingText`; a bad number is `BadStart`. No unwrap, expect or panic."
+interleaves = "1.5"
+banned = [".unwrap()", ".expect(", "panic!", "unreachable!"]
+hints = ["`impl FromStr for Cue { type Err = CueParseError; fn from_str(s: &str) -> Result<Cue, CueParseError> { ... } }`", "`s.trim().split_once(' ').ok_or(CueParseError::MissingText)?` gives the number and the rest.", "`ms.parse().map_err(CueParseError::BadStart)?`, and check the trimmed text isn't empty."]
+
+[why]
+q = "Why `map_err(CueParseError::BadStart)` here instead of a bare `?` on the parse?"
+options = ["It's faster", "There's no `From<ParseIntError> for CueParseError`, so `?` can't convert the error; map_err wraps it explicitly", "BadStart is a function that panics", "parse returns Option"]
+answer = 1

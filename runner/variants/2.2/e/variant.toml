@@ -1,0 +1,1 @@
+task = "Write the generic `Bounds<T>`: `new(lo, hi)` (None unless lo <= hi), `contains(&x)` and `clamp(x)`. It must work for u32 and f64."

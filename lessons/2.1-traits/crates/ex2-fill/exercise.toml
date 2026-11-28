@@ -1,0 +1,10 @@
+id = "2.1-ex2"
+kind = "fill-the-gap"
+minutes = 12
+task = "Fill the two gaps: the default `file` method every format shares, and the WEBVTT header that only `Vtt` overrides."
+hints = ["Start with `let mut out = String::from(self.header());`, then push each `self.cue(c)` and \"\\n\\n\".", "In `impl Format for Vtt`, `header` returns \"WEBVTT\\n\\n\". Plain keeps the default \"\"."]
+
+[why]
+q = "`file` is written once, in the trait. How does it produce different output for Plain and Vtt?"
+options = ["It checks the type with an if", "It calls `self.cue(c)` and `self.header()`, which each type implements its own way", "It copies itself into each impl", "Plain and Vtt are the same type"]
+answer = 1

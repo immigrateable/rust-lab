@@ -1,0 +1,11 @@
+id = "2.2-ex4"
+kind = "mixed"
+minutes = 15
+task = "Implement the `Scored` trait for `Cue` (score = characters per second) and `Take` (score = its rating), then write one generic `best` that works for both."
+interleaves = "2.1"
+hints = ["`impl Scored for Cue { fn score(&self) -> u32 { ... } }`: chars().count() * 1000 / duration, 0 when the duration is 0.", "`pub fn best<T: Scored>(items: &[T]) -> Option<&T>`: keep the first item with the highest score.", "`items.iter().fold(None, ...)` works, or a plain loop like 2.2-ex1's `largest` comparing `x.score() > b.score()`."]
+
+[why]
+q = "Why does `best` need the bound `T: Scored`?"
+options = ["To make it faster", "The body calls `.score()`, and only the bound promises that method exists on T", "Generic functions always need a bound", "To allow references"]
+answer = 1

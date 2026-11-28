@@ -4,3 +4,4 @@ title = "RustDub"
 [phases]
 0 = "Setup"
 1 = "Rust foundations"
+2 = "Abstraction: traits, generics, iterators"

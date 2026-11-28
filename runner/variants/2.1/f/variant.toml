@@ -1,0 +1,2 @@
+task = "Implement `PartialEq` for `Line` by hand: two lines are equal when their text matches ignoring surrounding spaces and letter case; the speaker doesn't count."
+banned = ["derive(PartialEq", "derive(Debug, PartialEq"]

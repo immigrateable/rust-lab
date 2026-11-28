@@ -1,0 +1,10 @@
+id = "2.2-ex2"
+kind = "fill-the-gap"
+minutes = 12
+task = "Fill the gaps in the generic `Timeline<T>`: `at(ms)` returns the item showing at that time, and `render` (only for printable T) lists every item."
+hints = ["Items are kept sorted by start. `at` wants the last item whose start is <= ms: `self.items.iter().rev().find(|(s, _)| *s <= ms).map(|(_, x)| x)`.", "`render` builds \"start: item\\n\" for each item; `format!(\"{s}: {x}\\n\")` works because of the `T: Display` bound on that impl block."]
+
+[why]
+q = "`Timeline<Vec<u8>>` can call `add` and `at`, but not `render`. Why?"
+options = ["Vec is too big", "`render` sits in `impl<T: Display>`, and Vec<u8> doesn't implement Display", "render is private", "Timelines only hold Strings"]
+answer = 1

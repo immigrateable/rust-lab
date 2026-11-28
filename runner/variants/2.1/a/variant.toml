@@ -1,0 +1,1 @@
+task = "Implement `Display` for `Span` so it prints as \"1.500s-2.000s\", and for `Clip` as \"<name> (1.500s-2.000s)\", reusing Span's Display."

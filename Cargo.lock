@@ -118,6 +118,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "gen-bounds"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "gen-fill"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "gen-mixed"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "gen-parsons"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -420,6 +448,34 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
 
 [[package]]
+name = "trait-dyn"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "trait-fill"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "trait-fromstr"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "trait-parsons"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
 name = "try-basics"
 version = "0.1.0"
 dependencies = [
@@ -435,6 +491,13 @@ dependencies = [
 
 [[package]]
 name = "try-errors"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "try-generics"
 version = "0.1.0"
 dependencies = [
  "testkit",
@@ -463,6 +526,13 @@ dependencies = [
 
 [[package]]
 name = "try-testing"
+version = "0.1.0"
+dependencies = [
+ "testkit",
+]
+
+[[package]]
+name = "try-traits"
 version = "0.1.0"
 dependencies = [
  "testkit",

@@ -1,0 +1,1 @@
+task = "Implement `From<Seconds> for Millis` (rounded to the nearest ms) and `From<Millis> for Seconds`, so `.into()` converts both ways. Then write `delay_ms(d: impl Into<Millis>)`."

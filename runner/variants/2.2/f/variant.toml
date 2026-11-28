@@ -1,0 +1,1 @@
+task = "Implement `Shift` for `Cue`, then a blanket `impl<T: Shift> Shift for Vec<T>`, and write the generic `shift_twice(x, ms)`. A Vec of Vecs of cues must shift too."

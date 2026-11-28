@@ -1,0 +1,93 @@
+id = "2.1"
+title = "Traits"
+phase = 2
+week = 5
+prereqs = ["1.3", "1.5"]
+try_reveal = "`{}` needs the `Display` trait, and the compiler won't guess how a Cue should look. Implement it: `impl fmt::Display for Cue { fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, \"[{}] {}\", self.start_ms, self.text) } }`. Or print with `{:?}` after `#[derive(Debug)]`."
+
+[learn_check]
+q = "A trait has `fn header(&self) -> &str { \"\" }` with a body. A type implements the trait but leaves `header` out. What happens?"
+options = ["Compile error: every method must be implemented", "The type gets the default body, returning \"\"", "header returns None", "It panics when called"]
+answer = 1
+explain = "A method with a body in the trait is a default. Implementers may override it or keep it."
+
+[[review]]
+q = "What is a trait?"
+options = ["A class", "A named set of methods a type promises to have; any type can implement it with `impl Trait for Type`", "A macro", "A kind of struct"]
+answer = 1
+
+[[review]]
+q = "When do you need `Box<dyn Trait>` instead of `impl Trait`?"
+options = ["Never", "When one collection or return value holds different types that share the trait", "When the trait has default methods", "Only for Display"]
+answer = 1
+
+[[review]]
+q = "What does implementing `FromStr` for your type give you?"
+options = ["Nothing", "`\"text\".parse::<YourType>()` works, returning `Result<YourType, Err>`", "A `to_string` method", "Serialization"]
+answer = 1
+
+[[review]]
+q = "`#[derive(Debug, PartialEq)]` vs `impl PartialEq for T` by hand?"
+options = ["Same thing always", "derive compares every field; write it by hand when equality means something else (ignore case, ignore a field)", "Hand-written is faster", "derive is only for enums"]
+answer = 1
+
+[[review]]
+q = "Implementing `Display` for a type also gives you?"
+options = ["Debug", "`.to_string()`, through the blanket `ToString` impl", "Clone", "Nothing else"]
+answer = 1
+
+[[prove_questions]]
+q = "What does this print?"
+code = """
+trait Label { fn name(&self) -> String; fn tag(&self) -> String { format!("<{}>", self.name()) } }
+struct A; struct B;
+impl Label for A { fn name(&self) -> String { "a".into() } }
+impl Label for B { fn name(&self) -> String { "b".into() } fn tag(&self) -> String { "B!".into() } }
+println!("{} {}", A.tag(), B.tag());"""
+options = ["<a> <b>", "<a> B!", "a B!", "Compile error"]
+answer = 1
+
+[[prove_questions]]
+q = "`let v = vec![MaxLen(10), NoBrackets];` gives error[E0308]: mismatched types. Both implement `Filter`. Fix?"
+options = ["Add `#[derive(Filter)]`", "`let v: Vec<Box<dyn Filter>> = vec![Box::new(MaxLen(10)), Box::new(NoBrackets)];`", "`let v: Vec<Filter> = ...`", "Use a tuple"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0277]: `Cue` doesn't implement `std::fmt::Display` on `println!(\"{cue}\")`. Smallest fix if you only need it for debugging?"
+options = ["`impl ToString for Cue`", "`#[derive(Debug)]` on Cue and print with `{cue:?}`", "`cue.into()`", "Make the fields pub"]
+answer = 1
+
+[[prove_questions]]
+q = "`impl FromStr for Cue { type Err = CueError; ... }`. What is the type of `\"1500 hola\".parse::<Cue>()`?"
+options = ["Cue", "Option<Cue>", "Result<Cue, CueError>", "Result<Cue, ParseIntError>"]
+answer = 2
+
+[[prove_questions]]
+q = "You implement `From<Seconds> for Millis`. Which also works with no more code?"
+options = ["Nothing", "`let m: Millis = secs.into();`", "`let s: Seconds = millis.into();`", "`Millis::parse(secs)`"]
+answer = 1
+
+[[prove_questions]]
+q = "Can you write `impl Display for Vec<Cue>` in your crate?"
+options = ["Yes, always", "No: both the trait and the type are foreign (orphan rule). Wrap it: `struct Cues(Vec<Cue>)` and implement for that", "Only with unsafe", "Only in tests"]
+answer = 1
+
+[[cards]]
+front = "Define a trait with a default method?"
+back = "`trait Format { fn cue(&self, c: &Cue) -> String; fn ext(&self) -> &str { \"txt\" } }`"
+
+[[cards]]
+front = "Make `{}` work for your type?"
+back = "`impl fmt::Display for T { fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, ...) } }`"
+
+[[cards]]
+front = "A list of different types that share a trait?"
+back = "`Vec<Box<dyn Trait>>`, filled with `Box::new(value)`."
+
+[[cards]]
+front = "Make `\"text\".parse::<T>()` work?"
+back = "`impl FromStr for T { type Err = MyError; fn from_str(s: &str) -> Result<T, MyError> { ... } }`"
+
+[[cards]]
+front = "Orphan rule?"
+back = "You can implement a trait for a type only if the trait or the type is yours. Otherwise wrap the type in a newtype."

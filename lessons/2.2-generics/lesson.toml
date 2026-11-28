@@ -1,0 +1,94 @@
+id = "2.2"
+title = "Generics and trait bounds"
+phase = 2
+week = 5
+prereqs = ["2.1"]
+try_reveal = "`>` works only for types that implement `PartialOrd`, and a bare `T` could be anything. Promise it: `fn largest<T: PartialOrd>(xs: &[T]) -> &T`. The bound is what lets the body use `>`; `{}` in main then needs `T: Display` at the call site, which i32 and &str already have."
+
+[learn_check]
+q = "`fn show<T>(x: T) { println!(\"{x}\"); }` fails to compile. Why?"
+options = ["Generics can't be printed", "Nothing says T implements Display; add the bound `T: std::fmt::Display`", "T must be a reference", "println! needs a String"]
+answer = 1
+explain = "Inside a generic function you can use only what the bounds promise. No bound, no methods."
+
+[[review]]
+q = "What does `T: PartialOrd + Copy` mean in `fn f<T: PartialOrd + Copy>`?"
+options = ["T is two types", "T can be any type that implements both PartialOrd and Copy", "T is a number", "T must be a reference"]
+answer = 1
+
+[[review]]
+q = "Generic `fn f<T: Trait>(x: T)` vs `fn f(x: &dyn Trait)`?"
+options = ["Same machine code", "Generics compile a copy per concrete type (fast, static); dyn picks the method at run time through a vtable", "dyn is always faster", "Generics need Box"]
+answer = 1
+
+[[review]]
+q = "When is a `where` clause nicer than inline bounds?"
+options = ["Never", "When there are several type parameters or long bounds; it moves them after the signature", "Only for structs", "Only for lifetimes"]
+answer = 1
+
+[[review]]
+q = "`fn f(x: impl Display)` is short for?"
+options = ["`fn f(x: &dyn Display)`", "`fn f<T: Display>(x: T)`", "`fn f(x: Box<dyn Display>)`", "`fn f(x: String)`"]
+answer = 1
+
+[[review]]
+q = "`impl<T: Display> Stack<T> { fn render(&self) -> String }` means?"
+options = ["Every Stack has render", "render exists only on stacks whose T implements Display", "T must be String", "It implements Display for Stack"]
+answer = 1
+
+[[prove_questions]]
+q = "Which signature lets the body use both `==` and `.clone()` on items?"
+options = ["`fn f<T>(xs: &[T])`", "`fn f<T: PartialEq + Clone>(xs: &[T])`", "`fn f<T: Eq>(xs: &[T])`", "`fn f(xs: &[impl Copy])`"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0599]: the method `to_string` exists for reference `&T`, but its trait bounds were not satisfied. Fix?"
+options = ["Call `format!` instead", "Add `T: Display` to the function's bounds", "Make T a String", "Use `as String`"]
+answer = 1
+
+[[prove_questions]]
+q = "What does this print?"
+code = """
+struct Pair<T> { a: T, b: T }
+impl<T: PartialOrd> Pair<T> {
+    fn big(&self) -> &T { if self.a > self.b { &self.a } else { &self.b } }
+}
+let p = Pair { a: "pera", b: "manzana" };
+println!("{}", p.big());"""
+options = ["manzana", "pera", "Compile error: &str isn't PartialOrd", "pera manzana"]
+answer = 1
+
+[[prove_questions]]
+q = "To count items in a HashMap<T, usize>, what bounds does T need?"
+options = ["None", "`T: Eq + Hash` (and Clone or Copy if you insert owned copies)", "`T: Ord`", "`T: Display`"]
+answer = 1
+
+[[prove_questions]]
+q = "`fn total<T: Into<u64>>(xs: Vec<T>) -> u64`. Which call compiles?"
+options = ["`total(vec![1.5, 2.0])`", "`total(vec![1u8, 2u8])`", "`total(vec![\"1\"])`", "`total(vec![-1i32])`"]
+answer = 1
+
+[[prove_questions]]
+q = "`impl<T: Shift> Shift for Vec<T>` is called?"
+options = ["An orphan impl", "A blanket impl: every Vec of Shift items gets Shift too", "A derive", "A trait object"]
+answer = 1
+
+[[cards]]
+front = "Generic function that compares items?"
+back = "`fn largest<T: PartialOrd>(xs: &[T]) -> Option<&T>`"
+
+[[cards]]
+front = "Several bounds, readable?"
+back = "`fn f<K, V>(m: &Map<K, V>) where K: Display + Ord, V: Display`"
+
+[[cards]]
+front = "Generic struct with a method only for some T?"
+back = "`struct Stack<T>(Vec<T>);` then `impl<T: Display> Stack<T> { fn render(&self) ... }`"
+
+[[cards]]
+front = "`impl Trait` in argument position?"
+back = "`fn f(x: impl Display)` = `fn f<T: Display>(x: T)`. Shorter, but the caller can't name T."
+
+[[cards]]
+front = "Generics vs `dyn Trait`?"
+back = "Generics: one compiled copy per type, no Box, same type everywhere. dyn: one copy, mixed types, run-time dispatch."

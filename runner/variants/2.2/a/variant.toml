@@ -1,0 +1,1 @@
+task = "Write the generic `clamp_all(xs, lo, hi)`: every item below `lo` becomes `lo`, above `hi` becomes `hi`, in place. It must work for integers and floats; pick the smallest bounds that allow it."

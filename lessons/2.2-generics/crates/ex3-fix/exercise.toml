@@ -1,0 +1,10 @@
+id = "2.2-ex3"
+kind = "fix-the-bug"
+minutes = 12
+task = "Neither function compiles: the bodies use things the bounds don't promise. Add the missing bounds (and nothing else) so both work."
+hints = ["Read each error: E0599 on `to_string` means T needs `Display`.", "A HashSet needs its items to be `Eq + Hash`. With several bounds, a `where` clause keeps the signature readable."]
+
+[why]
+q = "`count_distinct` puts `&T` in a HashSet. Which bounds on T make that legal?"
+options = ["Clone", "Eq + Hash (the set hashes and compares items; &T has them when T does)", "Ord", "Display"]
+answer = 1

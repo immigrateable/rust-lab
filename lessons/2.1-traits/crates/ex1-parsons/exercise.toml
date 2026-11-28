@@ -1,0 +1,10 @@
+id = "2.1-ex1"
+kind = "parsons"
+minutes = 8
+task = "Arrange the lines into an `impl fmt::Display for Cue` and fill the blank, so `format!(\"{cue}\")` gives \"[1.500] Hola\"."
+hints = ["The impl line opens the block, the fn line opens the method, then the body, then two closing braces.", "The method returns `fmt::Result`."]
+
+[why]
+q = "After this impl, why does `cue.to_string()` also work?"
+options = ["It doesn't", "The standard library implements `ToString` for every type that implements `Display`", "Because Cue holds a String", "derive added it"]
+answer = 1

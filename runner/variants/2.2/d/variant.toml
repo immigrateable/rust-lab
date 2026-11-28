@@ -1,0 +1,2 @@
+task = "Write the generic `describe(map)`: \"key=value\" pairs of a BTreeMap joined by \", \", in key order. Put the bounds in a `where` clause."
+required = ["\nwhere\n"]  # a where clause on its own line, as rustfmt writes it
