@@ -1,0 +1,93 @@
+id = "1.6"
+title = "Modules, crates and Cargo"
+phase = 1
+week = 4
+prereqs = ["1.3"]
+try_reveal = "Everything in a module is private unless marked `pub`. `audio::gain` exists but `main` can't see it (E0603). Write `pub fn gain()`. Rust makes you choose what's public, so the public API is exactly what you marked."
+
+[learn_check]
+q = "What does `pub(crate) fn helper()` mean?"
+options = ["Public to everyone", "Usable anywhere inside this crate, invisible to other crates", "Private to its module", "Only usable in tests"]
+answer = 1
+explain = "`pub(crate)` shares a helper between your own modules without making it part of your public API."
+
+[[review]]
+q = "`mod timing;` in lib.rs: where does Rust look for the code?"
+options = ["timing.toml", "src/timing.rs (or src/timing/mod.rs)", "Cargo.toml", "Anywhere in the folder"]
+answer = 1
+
+[[review]]
+q = "What does `pub use timing::shift;` in lib.rs do?"
+options = ["Copies the function", "Re-exports it, so users write `mycrate::shift` even though `timing` may be private", "Makes timing public", "Nothing"]
+answer = 1
+
+[[review]]
+q = "Package vs crate vs workspace?"
+options = ["Same thing", "Crate: one library or binary. Package: a Cargo.toml with crates. Workspace: several packages built together", "Workspace is a crate", "Package is a module"]
+answer = 1
+
+[[review]]
+q = "How do you compile code only when a Cargo feature is on?"
+options = ["if feature { }", "`#[cfg(feature = \"name\")]` on the item, with `name = []` under [features]", "A comment", "cfg!(name)"]
+answer = 1
+
+[[review]]
+q = "Where do `///` doc examples run?"
+options = ["Nowhere", "As tests, with `cargo test` (doc tests)", "Only in cargo doc", "In the browser"]
+answer = 1
+
+[[prove_questions]]
+q = "Does this compile?"
+code = """
+mod a {
+    pub mod b { pub fn f() {} }
+    fn g() {}
+}
+fn main() { a::b::f(); a::g(); }"""
+options = ["Yes", "No: `a::g` is private", "No: `b` is private", "No: f is private"]
+answer = 1
+
+[[prove_questions]]
+q = "A struct is `pub` but its fields aren't. From another crate you can...?"
+options = ["Read and set fields", "Name the type and call its pub methods, but not touch fields or build it with a literal", "Nothing", "Only build it"]
+answer = 1
+
+[[prove_questions]]
+q = "Inside module `mix`, how do you call `dsp::gain` from its sibling module `dsp`?"
+options = ["`gain()`", "`super::dsp::gain()` or `crate::dsp::gain()`", "`self::gain()`", "`mix::dsp::gain()`"]
+answer = 1
+
+[[prove_questions]]
+q = "`[features] default = [\"vtt\"]` means?"
+options = ["vtt is off", "vtt is on unless the user turns default features off", "vtt can't be turned off", "It's a syntax error"]
+answer = 1
+
+[[prove_questions]]
+q = "Why keep an internal module private and re-export only some items?"
+options = ["Smaller binary", "You can change the internals later without breaking users", "It's required", "Faster compile"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0603]: function `gain` is private. Best fix if only your own crate should call it?"
+options = ["`pub fn gain`", "`pub(crate) fn gain`", "Move it to main.rs", "`#[allow(private)]`"]
+answer = 1
+
+[[cards]]
+front = "Default visibility in Rust?"
+back = "Private to the module (and its children). Opt in with `pub`, `pub(crate)`, `pub(super)`."
+
+[[cards]]
+front = "File for `mod timing;`?"
+back = "`src/timing.rs` (or `src/timing/mod.rs`)."
+
+[[cards]]
+front = "Public path that differs from file layout?"
+back = "`pub use inner::Thing;` re-exports it at your chosen path."
+
+[[cards]]
+front = "Optional code behind a Cargo feature?"
+back = "`[features] name = []` in Cargo.toml + `#[cfg(feature = \"name\")]` on the item; test with `--features name`."
+
+[[cards]]
+front = "Doc comment kinds?"
+back = "`///` documents the next item; `//!` documents the enclosing module/crate. Code blocks inside run as doc tests."

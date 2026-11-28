@@ -1,0 +1,1 @@
+task = "Write `first_repeat(ids)`: the first id that shows up a second time (in the order the repeats happen), or None. 100,000 ids must take under 2 seconds."

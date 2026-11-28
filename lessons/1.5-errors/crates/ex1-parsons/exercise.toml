@@ -1,0 +1,11 @@
+id = "1.5-ex1"
+kind = "parsons"
+minutes = 8
+task = "Arrange the lines into `parse_ms` and fill the blank so a bad number returns the error instead of crashing."
+banned = [".unwrap()", ".expect(", "panic!", "unreachable!"]
+hints = ["Split first, then parse both parts, then build the result.", "The blank is the operator that returns early on Err."]
+
+[why]
+q = "What does the `?` after `ms_text.parse()` do when the text is \"x\"?"
+options = ["Uses 0", "Returns the ParseIntError from parse_ms immediately", "Panics", "Retries"]
+answer = 1

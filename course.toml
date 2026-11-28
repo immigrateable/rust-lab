@@ -1,0 +1,6 @@
+# Marks the course root. Phase names shown by `course` and `course map`.
+title = "RustDub"
+
+[phases]
+0 = "Setup"
+1 = "Rust foundations"

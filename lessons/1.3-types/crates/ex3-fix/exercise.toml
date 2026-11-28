@@ -1,0 +1,11 @@
+id = "1.3-ex3"
+kind = "fix-the-bug"
+minutes = 15
+task = "`next` has one compile error (a missing case) and one logic bug (a paused player loses its position). Fix both."
+hints = ["E0004 lists the uncovered pairs. The doc comment says what they should do: stay unchanged.", "An arm `(p, _) => p` at the end returns the player unchanged for every other pair.", "Logic bug: look at what Paused + Play does with `at_ms`."]
+
+[why]
+q = "Why is `(p, _) => p` acceptable here, when catch-alls are usually risky?"
+options = ["Catch-alls are always fine", "The spec says every other pair leaves the player unchanged, so the catch-all states a real rule", "It hides the error", "It isn't acceptable"]
+answer = 1
+explain = "A catch-all is fine when it encodes an intended default; it's risky when it only silences the compiler."

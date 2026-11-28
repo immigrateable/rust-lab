@@ -1,0 +1,1 @@
+task = "Add a public `prelude` module so `use variant::prelude::*;` brings in `Cue` and `shift_all`, and make the `engine` module private."

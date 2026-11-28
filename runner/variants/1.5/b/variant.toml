@@ -1,0 +1,5 @@
+task = "Write `total_ms(lines)`: add up one duration (ms) per line. The first bad line returns `DurationError::Bad` with its 1-based line number. No unwrap, expect or panic."
+banned = [".unwrap()", ".expect(", "panic!", "unreachable!"]
+
+[dependencies]
+thiserror = "2"

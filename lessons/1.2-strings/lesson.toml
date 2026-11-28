@@ -1,0 +1,95 @@
+id = "1.2"
+title = "Strings and slices"
+phase = 1
+week = 2
+prereqs = ["1.1"]
+aquascope = true
+try_reveal = "Slices use byte positions. \"é\" takes 2 bytes, so byte 4 lands inside it and Rust panics rather than hand you broken text. Count characters instead: find the byte position of the 4th char with `title.char_indices().nth(4)`."
+
+[learn_check]
+q = "What is `\"día\".len()`?"
+options = ["3", "4", "2", "It doesn't compile"]
+answer = 1
+explain = "`len()` counts bytes. í takes 2 bytes in UTF-8, so d + í + a = 4. Use `.chars().count()` for characters."
+
+[[review]]
+q = "A function only reads text. Best parameter type?"
+options = ["String", "&str", "&String", "Vec<char>"]
+answer = 1
+explain = "`&str` accepts string literals, `&String` and slices of either."
+
+[[review]]
+q = "What does `&s[0..2]` index by?"
+options = ["Characters", "Bytes, and it panics if 2 isn't a character boundary", "Words", "Graphemes"]
+answer = 1
+
+[[review]]
+q = "Which returns a borrowed piece of `line` with no allocation?"
+options = ["`line.trim()`", "`line.to_uppercase()`", "`format!(\"{line}\")`", "`line.replace(\"a\", \"b\")`"]
+answer = 0
+explain = "trim, split, strip_prefix and friends return slices of the original."
+
+[[review]]
+q = "Best way to build a String piece by piece with one allocation?"
+options = ["Repeated `+`", "`String::with_capacity(n)` then `push_str`", "`format!` in a loop", "`Vec<String>` then `join`"]
+answer = 1
+
+[[review]]
+q = "How do you get the byte position of the 3rd character?"
+options = ["`s[3]`", "`s.char_indices().nth(3)`", "`s.chars()[3]`", "`s.find(3)`"]
+answer = 1
+explain = "`char_indices` yields (byte_position, char) pairs."
+
+[[prove_questions]]
+q = "What does `\"hola mundo\".split_whitespace().count()` return?"
+options = ["1", "2", "10", "9"]
+answer = 1
+
+[[prove_questions]]
+q = "Does this compile?"
+code = """
+fn first(s: &str) -> &str { &s[..1] }
+let name = String::from("Ana");
+println!("{}", first(&name));"""
+options = ["Yes: &String becomes &str automatically", "No: types differ", "No: slices need lifetimes", "Only with .as_str()"]
+answer = 0
+
+[[prove_questions]]
+q = "What happens at runtime: `let s = \"ñu\"; let x = &s[0..1];`?"
+options = ["x is \"ñ\"", "Panic: byte 1 is inside ñ", "x is empty", "Compile error"]
+answer = 1
+
+[[prove_questions]]
+q = "`\"  hi  \".trim()` returns what kind of value?"
+options = ["A new String", "A &str pointing into the original text", "A char", "A Vec<u8>"]
+answer = 1
+
+[[prove_questions]]
+q = "Which counts characters, not bytes?"
+options = ["`s.len()`", "`s.chars().count()`", "`s.bytes().count()`", "`s.capacity()`"]
+answer = 1
+
+[[prove_questions]]
+q = "Why return `&str` from a function that finds a word in its input?"
+options = ["It's shorter to type", "No copy: the caller gets a view into text it already owns", "Strings can't be returned", "&str is faster to print"]
+answer = 1
+
+[[cards]]
+front = "String vs &str?"
+back = "String owns growable text on the heap; &str borrows a view of text (a String, a literal or part of either)."
+
+[[cards]]
+front = "What does `.len()` count on a string?"
+back = "Bytes. Characters: `.chars().count()`."
+
+[[cards]]
+front = "Slice a string safely by characters?"
+back = "Find the byte position with `char_indices().nth(n)`, then slice `&s[..pos]`."
+
+[[cards]]
+front = "Three &str methods that return slices without allocating?"
+back = "`trim`, `split_whitespace` / `split`, `strip_prefix` (also `split_once`, `lines`)."
+
+[[cards]]
+front = "Build a String with one allocation?"
+back = "`String::with_capacity(n)`, then `push_str` / `push`."

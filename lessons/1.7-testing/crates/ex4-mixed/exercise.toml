@@ -1,0 +1,11 @@
+id = "1.7-ex4"
+kind = "mixed"
+minutes = 15
+task = "Write `busiest_speaker(lines)`: the speaker with the most lines; on a tie, the alphabetically first. None for no lines."
+interleaves = "1.4"
+hints = ["Count with a map: `*counts.entry(speaker).or_insert(0) += 1`.", "A BTreeMap iterates in name order, so keeping the first strictly larger count gives the alphabetical tie-break."]
+
+[why]
+q = "How does a BTreeMap make the tie-break easy?"
+options = ["It sorts by count", "It iterates in key order, so the first speaker reaching the top count is alphabetically first", "It removes ties", "It doesn't"]
+answer = 1

@@ -1,0 +1,12 @@
+id = "1.2-ex3"
+kind = "fix-the-bug"
+minutes = 12
+task = "`first_chars` compiles but panics on non-ASCII text. Make it count characters, not bytes."
+hints = ["The panic says 'is not a char boundary'. Where does the code use a byte count as if it were a character count?", "`s.char_indices().nth(max)` gives the byte position where character number `max` starts, or None if there are fewer characters."]
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", "format!"]
+
+[why]
+q = "Why did `&s[..max]` panic on \"¿Qué tal?\" but not on \"hello\"?"
+options = ["Question marks are special", "In ASCII every character is one byte; ¿ is two, so byte `max` can land mid-character", "The string was too short", "Slicing doesn't work on literals"]
+answer = 1
+explain = "Bytes and characters only line up for ASCII; UTF-8 characters can take 1 to 4 bytes."

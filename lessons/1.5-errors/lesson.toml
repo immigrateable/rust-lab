@@ -1,0 +1,93 @@
+id = "1.5"
+title = "Errors: Option, Result and ?"
+phase = 1
+week = 3
+prereqs = ["1.3"]
+try_reveal = "`.unwrap()` turns a bad parse into a crash. Library code should hand the problem back: return `Result<u32, ParseIntError>` and write `\"12a\".parse::<u32>()?`, or `match` on the `Err` and decide what to do."
+
+[learn_check]
+q = "Inside `fn f() -> Result<u32, ParseIntError>`, what does `let n: u32 = s.parse()?;` do when the parse fails?"
+options = ["Panics", "Returns the Err from f right away (converting it with From if needed)", "Sets n to 0", "Skips the line"]
+answer = 1
+explain = "`?` unwraps Ok or returns early with the error; `From` lets one error type turn into another."
+
+[[review]]
+q = "Option vs Result?"
+options = ["Same thing", "Option: a value may be missing. Result: an operation may fail with a reason", "Result is for numbers", "Option is faster"]
+answer = 1
+
+[[review]]
+q = "Why no `.unwrap()` in library code?"
+options = ["It's slow", "A bad input would crash the whole program; the caller can't choose what to do", "It doesn't compile", "Clippy bans it always"]
+answer = 1
+
+[[review]]
+q = "What does `#[from]` on a thiserror variant give you?"
+options = ["Nothing", "A `From` impl, so `?` converts that source error into yours automatically", "A Display message", "Serialization"]
+answer = 1
+
+[[review]]
+q = "Where does `anyhow` belong?"
+options = ["Everywhere", "Applications and binaries, where you report errors with context; libraries define typed errors (thiserror)", "Only in tests", "Nowhere"]
+answer = 1
+
+[[review]]
+q = "Turn an `Option<T>` into a `Result<T, E>`?"
+options = ["`.unwrap()`", "`.ok_or(err)` (or `.ok_or_else(|| err)`)", "`.into()`", "`Some(x)?`"]
+answer = 1
+
+[[prove_questions]]
+q = "What does this print?"
+code = """
+fn half(x: &str) -> Option<u32> {
+    let n: u32 = x.parse().ok()?;
+    Some(n / 2)
+}
+println!("{:?} {:?}", half("8"), half("x"));"""
+options = ["Some(4) None", "Some(4) Some(0)", "4 panic", "Compile error"]
+answer = 0
+
+[[prove_questions]]
+q = "error[E0277]: the `?` operator can only be used in a function that returns `Result` or `Option`. Fix?"
+options = ["Remove ?", "Change the function's return type to a Result (or handle the error with match)", "Add unwrap", "Use try!"]
+answer = 1
+
+[[prove_questions]]
+q = "`#[error(\"line {line}: missing arrow\")] MissingArrow { line: usize }`. What is `MissingArrow { line: 3 }.to_string()`?"
+options = ["\"MissingArrow\"", "\"line 3: missing arrow\"", "\"3\"", "It doesn't implement Display"]
+answer = 1
+
+[[prove_questions]]
+q = "With anyhow, what does `.context(\"reading config\")?` add?"
+options = ["A retry", "A message on top of the original error; `{:#}` shows both", "A panic", "Logging"]
+answer = 1
+
+[[prove_questions]]
+q = "Best way to read an optional setting with a default?"
+options = ["`settings.get(\"v\").unwrap()`", "`settings.get(\"v\").copied().unwrap_or(50)`", "`settings[\"v\"]`", "`panic!` if missing"]
+answer = 1
+
+[[prove_questions]]
+q = "`res.map_err(|e| MyError::Io(e))?` does what?"
+options = ["Ignores the error", "Converts the error into MyError::Io, then returns early if it's an Err", "Panics", "Maps the Ok value"]
+answer = 1
+
+[[cards]]
+front = "What does `?` do?"
+back = "Ok/Some: unwraps. Err/None: returns it from the function now (converting the error with From)."
+
+[[cards]]
+front = "Library error type in one derive?"
+back = "`#[derive(Debug, thiserror::Error)] enum MyError { #[error(\"msg {x}\")] V { x: u32 }, ... }`."
+
+[[cards]]
+front = "Let `?` convert another error into yours?"
+back = "`#[from]` on the variant: `Int(#[from] ParseIntError)`."
+
+[[cards]]
+front = "Errors in an app, with context?"
+back = "`anyhow::Result<T>` + `.context(\"what I was doing\")?`; print with `{:#}`."
+
+[[cards]]
+front = "Option → Result?"
+back = "`.ok_or(err)` / `.ok_or_else(|| err)`. Result → Option: `.ok()`."

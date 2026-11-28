@@ -1,0 +1,5 @@
+task = "Write `cue_count(text)` with anyhow: the first line must be `COUNT=n`. Empty text bails with \"empty file\"; a bad n shows as `cue count line \"COUNT=x\": invalid digit found in string` under `{:#}`."
+banned = [".unwrap()", ".expect(", "panic!", "unreachable!"]
+
+[dependencies]
+anyhow = "1"

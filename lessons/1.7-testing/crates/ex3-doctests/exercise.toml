@@ -1,0 +1,12 @@
+id = "1.7-ex3"
+kind = "write-from-spec"
+minutes = 15
+task = "Write doc tests (```` ``` ```` examples in the `///` comments) for `srt_time` and `parse_seconds`. Only doc tests count here; they must catch 70% of planted bugs."
+mutants_min = 70
+required = ["/// ```"]
+hints = ["Inside a doc comment: a line `/// ``` `, then `/// assert_eq!(test_doctests::srt_time(3_723_004), \"01:02:03,004\");`, then a closing `/// ``` `.", "Cover hours, minutes, seconds and milliseconds with different digits, so a swapped field fails.", "parse_seconds: a valid number, a negative one, and text."]
+
+[why]
+q = "Why are doc tests worth writing, compared with unit tests?"
+options = ["They're faster", "They're the examples users read, and `cargo test` keeps them correct", "They can see private code", "They skip compilation"]
+answer = 1

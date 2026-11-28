@@ -1,0 +1,13 @@
+id = "1.4-ex4"
+kind = "mixed"
+minutes = 12
+task = "`rotate` doesn't compile. Make it move the first `n` cues to the end, in place, without copying any cue."
+interleaves = "1.1"
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from"]
+hints = ["Read the error code first. What does `playlist[0]` try to do with the String?", "`Vec::remove(0)` hands you the owned String; or use the slice method `rotate_left`.", "Guard the empty case, and take `n % len` so n can be bigger than the list."]
+
+[why]
+q = "Why couldn't `let first = playlist[0];` work?"
+options = ["Index 0 might not exist", "It would move the String out of the Vec, leaving a hole; Rust only lets you borrow it there", "Strings can't be indexed", "It needs a semicolon"]
+answer = 1
+explain = "Move out with a method that removes it (`remove`, `swap_remove`, `mem::take`) or reorder in place (`rotate_left`)."

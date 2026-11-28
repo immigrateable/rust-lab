@@ -1,0 +1,3 @@
+[alias]
+# `cargo course <cmd>` works without installing the binary.
+course = "run -q -p course-cli --"

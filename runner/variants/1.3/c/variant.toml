@@ -1,0 +1,1 @@
+task = "Write `parse_command(s)` for the extension's command box: \"seek 90\", \"speed 150\" (50..=200) and \"mute\" become a `Command`; anything else is None."

@@ -1,0 +1,2 @@
+task = "`replace_first` should swap in a new first line and return the old one, copying nothing. It doesn't compile (E0507). Fix it."
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", ".to_vec()"]

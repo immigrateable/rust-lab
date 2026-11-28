@@ -1,0 +1,5 @@
+task = "Write `parse_volume(s)` returning `Result<u8, VolumeError>`: \"80\" is Ok(80); non-numbers are `NotANumber` (via #[from]); above 100 is `TooLoud`. No unwrap, expect or panic."
+banned = [".unwrap()", ".expect(", "panic!", "unreachable!"]
+
+[dependencies]
+thiserror = "2"

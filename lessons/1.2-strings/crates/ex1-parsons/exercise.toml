@@ -1,0 +1,12 @@
+id = "1.2-ex1"
+kind = "parsons"
+minutes = 8
+task = "Arrange the lines into `first_word` and fill the blank. Return a slice of the input, no copying."
+hints = ["The loop comes first; the bare `s` (no space found) comes last.", "Slice up to, not including, the space: `&s[..i]`."]
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", "format!"]
+
+[why]
+q = "Why is `&s[..i]` safe here even with non-ASCII text?"
+options = ["Rust checks it at compile time", "`i` comes from `char_indices`, so it's always a character boundary", "Spaces can't be in UTF-8", "It isn't safe"]
+answer = 1
+explain = "char_indices yields the byte position where each character starts, so slicing there never splits a character."

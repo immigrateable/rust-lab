@@ -1,0 +1,11 @@
+id = "1.4-ex1"
+kind = "parsons"
+minutes = 8
+task = "Arrange the lines into `word_counts` and fill the blank so it counts with the entry API."
+hints = ["Create the map, loop over the words, return the map.", "The entry method that inserts a starting value when the key is missing: `or_insert`."]
+
+[why]
+q = "Why use `entry(word).or_insert(0)` rather than `get` then `insert`?"
+options = ["It's the only way to insert", "One lookup that creates the value if missing and hands back &mut to it", "It sorts the keys", "get can't read numbers"]
+answer = 1
+explain = "The entry API finds the slot once and lets you update it in place."

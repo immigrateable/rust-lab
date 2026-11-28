@@ -1,0 +1,11 @@
+id = "0.1-ex3"
+kind = "fix-the-bug"
+minutes = 12
+task = "This file doesn't compile. Fix it one compiler error at a time. Keep the signatures."
+hints = ["Read the first error only. `total;` is a statement, so the function returns ().", "u32 * u32 can overflow before you convert. Convert both to u64 first: `u64::from(count)`.", "`steps` changes inside the loop, so it needs `mut`."]
+
+[why]
+q = "Why convert to u64 before multiplying, not after?"
+options = ["It's faster", "u32 * u32 can overflow before the conversion happens", "u64 can't be multiplied", "Clippy requires it"]
+answer = 1
+explain = "100_000 * 100_000 overflows u32 (max about 4.29 billion). Converting first keeps the full result."

@@ -1,0 +1,11 @@
+id = "1.6-ex2"
+kind = "fix-the-bug"
+minutes = 12
+task = "`parse.rs` can't call `Cue::new` (E0624). Let the crate's own modules call it, while other crates still can't."
+must_not_compile = ["checks/outside_new.rs"]
+hints = ["Making `new` fully `pub` compiles, but then the check in `checks/` compiles too, which it must not.", "`pub(crate) fn new(...)` is visible to every module in this crate and to nothing outside."]
+
+[why]
+q = "Why `pub(crate)` instead of `pub` for `Cue::new`?"
+options = ["It's faster", "Other modules here need it, but outside code should only get Cues through `parse_line`, which checks the input", "pub doesn't work on methods", "No reason"]
+answer = 1

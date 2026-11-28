@@ -1,0 +1,2 @@
+task = "Write `split_speaker(line)`: split \"ANA: hola\" into (Some(\"ANA\"), \"hola\"); lines with no ':' or an empty name give (None, whole line trimmed). Everything borrowed, no allocation."
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", "format!"]

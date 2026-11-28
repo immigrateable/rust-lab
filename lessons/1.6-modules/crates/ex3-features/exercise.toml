@@ -1,0 +1,13 @@
+id = "1.6-ex3"
+kind = "write-from-spec"
+minutes = 15
+task = "Add a Cargo feature `vtt`, off by default, that compiles the `vtt` module. Tests run both without and with `--features vtt`."
+test_features = ["vtt"]
+required = ["#[cfg(feature = \"vtt\")]"]
+hints = ["In Cargo.toml add a `[features]` table with `default = []` and `vtt = []`.", "In src/lib.rs put `#[cfg(feature = \"vtt\")]` on the line above `pub mod vtt;`."]
+
+[why]
+q = "What does `#[cfg(feature = \"vtt\")]` on `pub mod vtt;` change?"
+options = ["Nothing at runtime; the module is simply not compiled unless the feature is on", "It hides the module from docs", "It makes it private", "It loads it lazily"]
+answer = 0
+explain = "cfg removes code at compile time, so users who don't need VTT don't build it."

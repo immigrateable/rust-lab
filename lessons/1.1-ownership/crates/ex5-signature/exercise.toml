@@ -1,0 +1,12 @@
+id = "1.1-ex5"
+kind = "write-from-signature"
+minutes = 15
+task = "Write `longest(lines)`: return a borrow of the longest line, first one on ties, without allocating."
+hints = ["Keep `let mut best: Option<&str> = None;` and loop over `lines`.", "Replace `best` only when the line is strictly longer, so the first of a tie wins.", "A `&String` becomes `&str` with `line.as_str()`."]
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", ".to_vec()"]
+
+[why]
+q = "Why can `longest` return `Option<&str>` with no lifetime written?"
+options = ["&str never needs lifetimes", "There's one input borrow, so the compiler knows the result borrows from `lines`", "It returns a copy", "Lifetimes are optional in edition 2024"]
+answer = 1
+explain = "Lifetime elision: with one borrowed input, outputs borrow from it. Lesson 2.2 covers the cases where you must write them."

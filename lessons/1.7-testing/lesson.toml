@@ -1,0 +1,87 @@
+id = "1.7"
+title = "Writing tests that catch bugs"
+phase = 1
+week = 4
+prereqs = ["1.5", "1.6"]
+try_reveal = "`-5 as u8` wraps around to 251. Nothing tested a negative volume, so the bug slipped through. Add `if v < 0 { 0 }` and a test for -5. Tests at the edges (below, at and above each limit) are the ones that catch bugs."
+
+[learn_check]
+q = "Code: `fn is_late(delay_ms: u32) -> bool { delay_ms > 500 }`. A mutant changes `>` to `>=`. Which test catches it?"
+options = ["assert!(is_late(900))", "assert!(!is_late(500))", "assert!(!is_late(0))", "assert!(is_late(501))"]
+answer = 1
+explain = "Only the boundary value 500 behaves differently under `>=`; the other inputs give the same answer either way."
+
+[[review]]
+q = "What does cargo-mutants measure?"
+options = ["Line coverage", "How many deliberately injected bugs your tests notice (fail on)", "Speed", "Compile time"]
+answer = 1
+
+[[review]]
+q = "Unit tests vs integration tests in Rust?"
+options = ["Same thing", "Unit: `#[cfg(test)] mod tests` inside src, can see private items. Integration: files in tests/, use only the public API", "Integration tests are slower always", "Unit tests can't use assert_eq!"]
+answer = 1
+
+[[review]]
+q = "Where do doc tests come from?"
+options = ["tests/ folder", "Code blocks in `///` comments; `cargo test` compiles and runs them", "Cargo.toml", "rustdoc only"]
+answer = 1
+
+[[review]]
+q = "For `if x > 100`, which inputs make good tests?"
+options = ["Only 50", "100 and 101 (each side of the boundary), plus a typical value", "Random numbers", "Only 0"]
+answer = 1
+
+[[review]]
+q = "A mutant replaces a function body with `0` and your tests still pass. What does that say?"
+options = ["The mutant is wrong", "No test checks that function's actual result", "Tests are too strict", "Nothing"]
+answer = 1
+
+[[prove_questions]]
+q = "`fn total(v: &[u32]) -> u32 { v.iter().sum() }`. A mutant replaces the body with `1`. Which test catches it?"
+options = ["assert_eq!(total(&[1]), 1)", "assert_eq!(total(&[2, 3]), 5)", "assert!(total(&[]) < 2)", "None"]
+answer = 1
+
+[[prove_questions]]
+q = "How do you test that a function returns an error?"
+options = ["You can't", "`assert!(f(bad).is_err())` or `assert_eq!(f(bad), Err(MyError::X))`", "#[ignore]", "unwrap it"]
+answer = 1
+
+[[prove_questions]]
+q = "What does `#[should_panic]` on a test mean?"
+options = ["Skip it", "The test passes only if the code panics", "It retries", "It panics the runner"]
+answer = 1
+
+[[prove_questions]]
+q = "Can integration tests in tests/ call a private function?"
+options = ["Yes", "No; they see only the crate's public API", "Only with use super::*", "Only doc tests can"]
+answer = 1
+
+[[prove_questions]]
+q = "Code: `if speaking { base / 3 } else { base }`. Mutant: `speaking` replaced with `true`. Which test catches it?"
+options = ["ducked(90, true) == 30", "ducked(90, false) == 90", "ducked(0, true) == 0", "None"]
+answer = 1
+
+[[prove_questions]]
+q = "100% line coverage but a low mutation score means?"
+options = ["Perfect tests", "The lines run, but the assertions don't check results closely enough", "The mutants are broken", "Coverage tool bug"]
+answer = 1
+
+[[cards]]
+front = "Unit test skeleton?"
+back = "`#[cfg(test)] mod tests { use super::*; #[test] fn name() { assert_eq!(f(1), 2); } }`"
+
+[[cards]]
+front = "Integration test location and limit?"
+back = "Files in `tests/`; they use only the public API, like a real user."
+
+[[cards]]
+front = "Doc test?"
+back = "A ```` ``` ```` code block in a `///` comment; `cargo test` runs it. Examples that can't go stale."
+
+[[cards]]
+front = "Which inputs catch the most bugs?"
+back = "Boundaries (just below, at, just above each limit), empty input, error cases, a typical value."
+
+[[cards]]
+front = "Mutation score?"
+back = "% of injected bugs your tests catch. Run `cargo mutants -p <crate>`; survivors are in mutants.out/missed.txt."

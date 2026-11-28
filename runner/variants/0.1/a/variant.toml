@@ -1,0 +1,1 @@
+task = "Write `collatz_steps(n)`: how many steps until n reaches 1, where each step halves an even n or turns an odd n into 3n + 1. `collatz_steps(1)` is 0, `collatz_steps(6)` is 8."

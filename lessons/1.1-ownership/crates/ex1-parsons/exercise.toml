@@ -1,0 +1,12 @@
+id = "1.1-ex1"
+kind = "parsons"
+minutes = 8
+task = "Arrange the lines into `total_len` and fill the blank so it borrows the lines."
+hints = ["Same shape as the Learn example: counter first, loop, then return the counter.", "The loop goes over `lines` itself; it's already a borrow (`&[String]`)."]
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", ".to_vec()"]
+
+[why]
+q = "Why can the caller still use its Vec after calling `total_len(&lines)`?"
+options = ["Vec is Copy", "`total_len` only borrowed it (&[String]); ownership never moved", "The function returns it", "Rust clones it"]
+answer = 1
+explain = "A shared borrow lends read access; the owner keeps the value."

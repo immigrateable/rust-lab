@@ -1,0 +1,11 @@
+id = "1.7-ex1"
+kind = "parsons"
+minutes = 10
+task = "Put the given lines at the bottom of src/lib.rs to make a unit test module, and fill the blank with a value above 100. Your tests must catch 70% of planted bugs."
+mutants_min = 70
+hints = ["The module starts with `#[cfg(test)]` and `mod tests {`; inside, `use super::*;` brings in `clamp_volume`.", "Any value over 100 works for the blank, e.g. 150."]
+
+[why]
+q = "Why does the test check both 0 and -5?"
+options = ["Style", "Together they pin the `v < 0` boundary: a mutant changing `<` to `<=` or `==` fails one of them", "-5 is a magic number", "Clippy requires it"]
+answer = 1

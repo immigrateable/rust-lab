@@ -1,0 +1,12 @@
+id = "1.1-ex4"
+kind = "fix-the-bug"
+minutes = 18
+task = "`take_long` tries to move Strings out of a borrowed Vec (E0507). Restructure it so long lines move into the result and short ones stay, with no copying."
+hints = ["You can't move items out of `lines` while you only borrow it. But you can take the whole Vec out first.", "`let all = std::mem::take(lines);` leaves `lines` empty and gives you ownership of every String.", "Loop `for line in all`: push long ones into `out`, the rest back into `lines`."]
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", ".to_vec()"]
+
+[why]
+q = "Why does `std::mem::take(lines)` make the moves legal?"
+options = ["It clones the Vec", "It swaps an empty Vec in, handing you ownership of the old one, so you can move its items", "It turns off the borrow checker", "It sorts the lines"]
+answer = 1
+explain = "You own what `take` returns, so moving its items is allowed; `lines` stays valid (empty) the whole time."

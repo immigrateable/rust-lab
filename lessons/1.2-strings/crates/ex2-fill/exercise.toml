@@ -1,0 +1,12 @@
+id = "1.2-ex2"
+kind = "fill-the-gap"
+minutes = 8
+task = "Fill the two gaps in `cue_text` so it trims the line and strips a leading speaker dash."
+hints = ["`&str` has a method that removes whitespace from both ends.", "The dash prefix is the two characters `\"- \"`."]
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", "format!"]
+
+[why]
+q = "Why does `cue_text` never allocate?"
+options = ["It's too short to allocate", "`trim` and `strip_prefix` return slices into the original text", "&str is stored on the stack", "unwrap_or allocates nothing by luck"]
+answer = 1
+explain = "Both methods return &str views of the input, so nothing is copied."

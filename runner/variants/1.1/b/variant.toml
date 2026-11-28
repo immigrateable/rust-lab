@@ -1,0 +1,2 @@
+task = "`trim_all` should strip trailing spaces from every line in place and return how many lines changed. It doesn't compile. Fix it without copying."
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", ".to_vec()"]

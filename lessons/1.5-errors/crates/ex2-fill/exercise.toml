@@ -1,0 +1,12 @@
+id = "1.5-ex2"
+kind = "fill-the-gap"
+minutes = 12
+task = "Fill the two gaps in `parse_timing`: return `MissingArrow` when there's no \"-->\", and parse the end time like the start."
+banned = [".unwrap()", ".expect(", "panic!", "unreachable!"]
+hints = ["`.ok_or(CueError::MissingArrow { line })` turns the Option from split_once into a Result.", "Copy the start line's pattern for `b`: trim, parse, map_err to BadTime with the trimmed text."]
+
+[why]
+q = "Why does `split_once(\"-->\")` need `.ok_or(...)` before `?`?"
+options = ["It doesn't", "It returns an Option; the function returns Result<_, CueError>, so None must become a CueError first", "ok_or makes it faster", "To avoid a clone"]
+answer = 1
+explain = " on an Option only works in functions returning Option. Convert with ok_or to use it in a Result function."

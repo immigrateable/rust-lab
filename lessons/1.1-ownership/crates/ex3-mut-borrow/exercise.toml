@@ -1,0 +1,12 @@
+id = "1.1-ex3"
+kind = "fix-the-bug"
+minutes = 15
+task = "Two borrow errors: one loop that tries to change through a shared borrow, one borrow still alive during a push. Fix both."
+hints = ["E0596: `iter()` lends read-only items. Which method lends changeable ones?", "E0502: `previous` borrows `list` and is used after `push`. Move the print above the push.", "Loop: `for line in lines.iter_mut()`."]
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", ".to_vec()"]
+
+[why]
+q = "Why did moving the `println!` above `push` fix `push_and_count`?"
+options = ["println! clones the value", "The borrow `previous` ends at its last use, so it's over before push needs &mut", "push is lazy", "It didn't; you also need clone"]
+answer = 1
+explain = "Borrows last until their last use. End the read before you start the write."

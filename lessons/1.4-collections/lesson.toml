@@ -1,0 +1,98 @@
+id = "1.4"
+title = "Collections"
+phase = 1
+week = 3
+prereqs = ["1.1", "1.2"]
+try_reveal = "`counts[\"ana\"]` panics when the key is missing, like an array index out of range. Use `counts.get(\"ana\")`, which returns an `Option`, or `counts.get(\"ana\").copied().unwrap_or(0)` for a default."
+
+[learn_check]
+q = "`let mut m = HashMap::new(); *m.entry(\"a\").or_insert(0) += 1;` What is `m[\"a\"]` now?"
+options = ["0", "1", "It panics because \"a\" was missing", "It doesn't compile"]
+answer = 1
+explain = "`entry(k).or_insert(0)` inserts 0 if the key is missing and returns `&mut` to the value; `+= 1` makes it 1."
+
+[[review]]
+q = "You check `if !seen.contains(&x)` inside a loop over 100k items, with `seen` a Vec. What's the problem?"
+options = ["Nothing", "Each `contains` scans the whole Vec: about n² steps. Use a HashSet", "Vec can't hold 100k items", "contains needs &mut"]
+answer = 1
+
+[[review]]
+q = "Which collection keeps keys sorted?"
+options = ["HashMap", "BTreeMap", "Vec", "HashSet"]
+answer = 1
+
+[[review]]
+q = "What does `set.insert(x)` return on a HashSet?"
+options = ["Nothing", "true if x was new, false if it was already there", "The old value", "The set's length"]
+answer = 1
+
+[[review]]
+q = "You need to push and pop at both ends quickly. Which collection?"
+options = ["Vec", "VecDeque", "HashMap", "String"]
+answer = 1
+explain = "`Vec::remove(0)` shifts every item; VecDeque pops the front in constant time."
+
+[[review]]
+q = "Safe way to read a HashMap value that might be missing?"
+options = ["`map[key]`", "`map.get(key)`, which returns Option<&V>", "`map.unwrap(key)`", "`map.find(key)`"]
+answer = 1
+
+[[prove_questions]]
+q = "What does this print?"
+code = """
+let mut m = std::collections::BTreeMap::new();
+m.insert("b", 2);
+m.insert("a", 1);
+println!("{:?}", m.keys().collect::<Vec<_>>());"""
+options = ["[\"b\", \"a\"]", "[\"a\", \"b\"]", "Random order", "Compile error"]
+answer = 1
+
+[[prove_questions]]
+q = "Group words by first letter into `HashMap<char, Vec<&str>>`. Cleanest insert?"
+options = ["`m.insert(c, vec![w])`", "`m.entry(c).or_default().push(w)`", "`m[c].push(w)`", "`m.get(c).push(w)`"]
+answer = 1
+explain = "`insert` would replace the old Vec; `entry(..).or_default()` creates it once and returns it."
+
+[[prove_questions]]
+q = "Cost of `vec.contains(&x)` on a Vec of n items?"
+options = ["Constant", "Proportional to n", "Proportional to n²", "log n"]
+answer = 1
+
+[[prove_questions]]
+q = "Does this compile?"
+code = """
+let v = vec![String::from("a")];
+let first: String = v[0];"""
+options = ["Yes", "No: indexing gives a place you can't move out of; borrow it with `&v[0]`", "Only if v is mut", "Yes, it copies"]
+answer = 1
+
+[[prove_questions]]
+q = "Which removes duplicates while keeping first-seen order in about n steps?"
+options = ["Sort, then dedup", "A HashSet of seen items plus an output Vec", "Nested loops", "BTreeSet alone"]
+answer = 1
+explain = "Sorting changes the order; a HashSet gives constant-time 'seen before?' checks."
+
+[[prove_questions]]
+q = "`HashMap` iteration order is...?"
+options = ["Insertion order", "Sorted by key", "Unspecified; it can change between runs", "Reverse insertion"]
+answer = 2
+
+[[cards]]
+front = "Count things in a HashMap in one line?"
+back = "`*map.entry(key).or_insert(0) += 1;`"
+
+[[cards]]
+front = "Vec vs VecDeque?"
+back = "Vec: fast at the back, indexing. VecDeque: fast at both ends (queues)."
+
+[[cards]]
+front = "Need sorted keys or deterministic order?"
+back = "`BTreeMap` / `BTreeSet`."
+
+[[cards]]
+front = "Fast \"have I seen this?\" check?"
+back = "`HashSet`; `insert` returns false when the item was already there."
+
+[[cards]]
+front = "Read a map value that might be missing?"
+back = "`map.get(&k)` → `Option<&V>`; never `map[&k]` unless you know it's there."

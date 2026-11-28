@@ -1,0 +1,2 @@
+task = "Write `strip_tags(s)`: remove every `<...>` tag (like <i> and </i>) and return the rest as a new String, allocating exactly once."
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", "format!"]

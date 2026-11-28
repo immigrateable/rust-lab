@@ -1,0 +1,2 @@
+task = "Write unit tests for `reading_ok` in a `#[cfg(test)] mod tests` at the bottom of the file. They must catch at least 70% of planted bugs."
+mutants_min = 70

@@ -1,0 +1,11 @@
+id = "1.6-ex1"
+kind = "parsons"
+minutes = 10
+task = "Put the given lines into src/lib.rs so the API is `mod_parsons::shift` and `mod_parsons::format::srt_time`, while `timing` stays private."
+must_not_compile = ["checks/private_timing.rs"]
+hints = ["`mod timing;` and `pub mod format;` tell Rust to load src/timing.rs and src/format.rs.", "The re-export names the function you want at the crate root: `pub use timing::shift;`."]
+
+[why]
+q = "Why is `mod_parsons::timing::shift` an error but `mod_parsons::shift` fine?"
+options = ["shift is private", "`timing` is a private module; the `pub use` re-export puts `shift` at the crate root", "Re-exports copy code", "It's a bug"]
+answer = 1

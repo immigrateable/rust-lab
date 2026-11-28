@@ -1,0 +1,12 @@
+id = "1.2-ex5"
+kind = "write-from-spec"
+minutes = 18
+task = "Write `normalize_spaces` from the spec in the file: collapse whitespace runs to one space, trim, allocate exactly once."
+hints = ["Signature: `pub fn normalize_spaces(s: &str) -> String`.", "Start with `String::with_capacity(s.len())`: the result is never longer than the input.", "Loop over `s.split_whitespace()`; push a space before every word except the first."]
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", "format!"]
+
+[why]
+q = "Why does `String::with_capacity(s.len())` guarantee a single allocation?"
+options = ["Capacity is free", "The output is never longer than the input, so the String never needs to grow", "push_str never allocates", "split_whitespace allocates for you"]
+answer = 1
+explain = "A String reallocates only when it outgrows its capacity; reserving the maximum up front avoids that."

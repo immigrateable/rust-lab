@@ -1,0 +1,12 @@
+id = "1.2-ex4"
+kind = "write-from-signature"
+minutes = 15
+task = "Write `long_words(text, min_chars)`: the words with at least `min_chars` characters, as slices of `text`."
+hints = ["`text.split_whitespace()` gives you each word as a `&str` slice.", "Count characters with `word.chars().count()`, not `word.len()`."]
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", "format!"]
+
+[why]
+q = "Why can `long_words` return `Vec<&str>` and not `Vec<String>`?"
+options = ["&str is smaller", "Each word is a slice of `text`, which the caller still owns, so borrowing is enough", "Vec<String> doesn't exist", "It can't; that's a bug"]
+answer = 1
+explain = "Returning borrows of the input avoids copying every word."

@@ -1,0 +1,11 @@
+id = "1.5-ex3"
+kind = "fix-the-bug"
+minutes = 15
+task = "`parse_size` crashes on bad input. Make it return `Result<(u32, u32), SizeError>` using `?`. No unwrap, expect or panic."
+banned = [".unwrap()", ".expect(", "panic!", "unreachable!"]
+hints = ["Change the return type first; the compiler then shows every place to fix.", "`s.split_once('x').ok_or(SizeError::MissingX)?`", "`#[from]` on `Number` means `w.parse::<u32>()?` converts the ParseIntError for you. Wrap the result: `Ok((w, h))`."]
+
+[why]
+q = "How does `w.parse::<u32>()?` become a SizeError without any map_err?"
+options = ["Magic", "`#[from]` on the Number variant generates `From<ParseIntError> for SizeError`, and `?` calls it", "u32 implements SizeError", "It doesn't; it panics"]
+answer = 1

@@ -1,0 +1,12 @@
+id = "1.1-ex2"
+kind = "fix-the-bug"
+minutes = 12
+task = "`report` uses `names` after moving it. Make `count_long` borrow instead. Keep `report`'s signature."
+hints = ["Read error E0382: which call moved `names`?", "Change `count_long` to take `names: &[String]` and call it with `&names`.", "Inside the loop `name` becomes `&String`; `.len()` still works."]
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", ".to_vec()"]
+
+[why]
+q = "Why does changing `count_long` to take `&[String]` fix the error?"
+options = ["It makes a copy of the list", "It borrows the list, so `report` still owns `names` for the `join`", "Slices can't be moved", "It runs count_long later"]
+answer = 1
+explain = "Ownership stays in `report`; `count_long` only reads through the borrow."

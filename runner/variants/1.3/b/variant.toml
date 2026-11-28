@@ -1,0 +1,2 @@
+task = "Write `press(captions, key)` for a caption overlay: Toggle shows (size 2) or hides; Bigger and Smaller change size within 1..=4 only while shown. No `_ =>` catch-all."
+banned = ["_ =>"]

@@ -1,0 +1,11 @@
+id = "1.7-ex2"
+kind = "write-from-spec"
+minutes = 18
+task = "Write integration tests in tests/timing.rs for `shift` and `fits_slot` (public API only). They must catch 70% of planted bugs."
+mutants_min = 70
+hints = ["Each test file in tests/ is its own crate: start with `use test_integration::{fits_slot, shift};`.", "shift: a positive delta, a negative delta, and one that would go below zero.", "fits_slot: 15 chars need 1000 ms. Test 999, 1000 and an empty text."]
+
+[why]
+q = "Why test `fits_slot` with exactly 1000 ms for 15 characters?"
+options = ["It's a round number", "It's the boundary of `<=`; only that case tells `<=` and `<` apart", "1000 is the default", "To make it slow"]
+answer = 1

@@ -1,0 +1,98 @@
+id = "1.3"
+title = "Structs, enums and matching"
+phase = 1
+week = 2
+prereqs = ["1.1", "1.2"]
+try_reveal = "`match` must cover every possible value. `Mode::Off` has no arm, so it fails with E0004. Add `Mode::Off => \"off\"`. Exhaustive matching is the feature: add a variant later and the compiler lists every place to update."
+
+[learn_check]
+q = "Which `match` on `Option<u32>` compiles?"
+code = """
+let x: Option<u32> = Some(3);"""
+options = ["match x { Some(n) => n }", "match x { Some(n) if n > 2 => n, None => 0 }", "match x { Some(n) => n, None => 0 }", "match x { 3 => 1, None => 0 }"]
+answer = 2
+explain = "Only option 3 covers every case. A guard (`if n > 2`) doesn't count as covering Some, so option 2 misses Some(0..=2)."
+
+[[review]]
+q = "Why use an enum `Player { Stopped, Playing { at_ms: u64 } }` instead of a struct with `playing: bool` and `at_ms: Option<u64>`?"
+options = ["Enums are faster", "Impossible combinations, like playing with no position, can't even be built", "Structs can't hold Option", "It's shorter"]
+answer = 1
+
+[[review]]
+q = "What does `if let Some(n) = x { ... }` do?"
+options = ["Assigns x to n always", "Runs the block only when x is Some, binding the inner value to n", "Checks that x is a number", "Panics on None"]
+answer = 1
+
+[[review]]
+q = "When does a `let ... else` block run?"
+options = ["Always", "When the pattern doesn't match; it must leave the function (return, break, panic)", "When the pattern matches", "Only in loops"]
+answer = 1
+
+[[review]]
+q = "Fields of a struct are private by default. Why does that help?"
+options = ["It doesn't", "Outside code must go through your constructor, which can reject invalid values", "Private fields use less memory", "Clippy requires it"]
+answer = 1
+
+[[review]]
+q = "In `match (state, event)`, why does arm order matter?"
+options = ["It doesn't", "The first matching arm wins, so specific arms (with guards) go before general ones", "Rust sorts arms", "Only the last arm runs"]
+answer = 1
+
+[[prove_questions]]
+q = "What does this print?"
+code = """
+enum Mode { Off, Live { lag_ms: u32 } }
+let m = Mode::Live { lag_ms: 50 };
+match m {
+    Mode::Live { lag_ms } if lag_ms > 100 => println!("slow"),
+    Mode::Live { .. } => println!("live"),
+    Mode::Off => println!("off"),
+}"""
+options = ["slow", "live", "off", "Compile error"]
+answer = 1
+
+[[prove_questions]]
+q = "A struct `Cue { start_ms: u64, end_ms: u64 }` must always have start < end. Best design?"
+options = ["Public fields and a comment", "Private fields plus `Cue::new(...) -> Option<Cue>` that checks", "A `valid: bool` field", "Check in every function that uses it"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0004]: non-exhaustive patterns: `Event::End` not covered. Best fix?"
+options = ["Add `_ => {}` everywhere", "Add an arm for `Event::End` with the right behaviour", "Remove the End variant", "Wrap the match in if let"]
+answer = 1
+explain = "A catch-all silences the error but also hides future variants. Handle the case."
+
+[[prove_questions]]
+q = "What does `let Point { x, .. } = p;` do?"
+options = ["Compile error", "Binds p.x to a new variable x, ignoring other fields", "Copies the whole struct", "Creates a new Point"]
+answer = 1
+
+[[prove_questions]]
+q = "Method that reads a struct without taking it: first parameter?"
+options = ["self", "&self", "&mut self", "Self"]
+answer = 1
+
+[[prove_questions]]
+q = "`Option<T>` is...?"
+options = ["A special keyword", "An ordinary enum: `Some(T)` or `None`", "A nullable pointer", "A trait"]
+answer = 1
+
+[[cards]]
+front = "Make invalid states unrepresentable: how?"
+back = "Use an enum with data per state instead of flags + Options, and private fields behind a checking constructor."
+
+[[cards]]
+front = "`if let` vs `match`?"
+back = "`if let` handles one pattern and ignores the rest; `match` must handle all of them."
+
+[[cards]]
+front = "`let Some(x) = opt else { ... }`: what must the else block do?"
+back = "Leave the scope: `return`, `break`, `continue` or panic."
+
+[[cards]]
+front = "self / &self / &mut self?"
+back = "Takes ownership / reads / changes in place."
+
+[[cards]]
+front = "Why avoid `_ =>` catch-alls on your own enums?"
+back = "They hide new variants. Without one, the compiler lists every match to update."

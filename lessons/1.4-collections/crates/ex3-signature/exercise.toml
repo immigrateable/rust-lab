@@ -1,0 +1,10 @@
+id = "1.4-ex3"
+kind = "write-from-signature"
+minutes = 15
+task = "Write `group_by_speaker`: each speaker's lines in order, speakers sorted by name."
+hints = ["A `BTreeMap` keeps keys sorted for you.", "`groups.entry(speaker).or_default().push(text);` creates the Vec the first time."]
+
+[why]
+q = "Why does `group_by_speaker` return a BTreeMap and not a HashMap?"
+options = ["BTreeMap is always faster", "The spec wants speakers sorted; BTreeMap iterates in key order, HashMap in no fixed order", "HashMap can't hold Vec", "BTreeMap uses less memory"]
+answer = 1

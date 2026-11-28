@@ -1,0 +1,11 @@
+id = "1.3-ex1"
+kind = "parsons"
+minutes = 10
+task = "Arrange the match arms in `status` and fill the blank. Arm order matters."
+hints = ["`match mode {` opens and the lone `}` closes it.", "The guarded Live arm (lag over 8000) must come before the plain Live arm, or it can never match.", "The blank ignores the field: `..`."]
+
+[why]
+q = "Why must the guarded `Mode::Live { lag_ms } if ...` arm come before `Mode::Live { .. }`?"
+options = ["Guards must be first in every match", "Arms are tried top to bottom; the plain Live arm would catch every Live value first", "Rust requires alphabetical order", "It doesn't matter"]
+answer = 1
+explain = "The first matching arm wins, so more specific arms go first."

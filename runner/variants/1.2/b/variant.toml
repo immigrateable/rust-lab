@@ -1,0 +1,2 @@
+task = "Write `last_word(s)`: the last whitespace-separated word, borrowed from `s`, or None. No allocation."
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", "format!"]

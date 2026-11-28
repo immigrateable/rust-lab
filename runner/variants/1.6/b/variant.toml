@@ -1,0 +1,1 @@
+task = "`clean` is shared by `srt` and `vtt` but `vtt` can't call it. Let both modules use it without making it part of the public API."

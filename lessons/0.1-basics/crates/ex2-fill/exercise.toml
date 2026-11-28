@@ -1,0 +1,11 @@
+id = "0.1-ex2"
+kind = "fill-the-gap"
+minutes = 8
+task = "Replace the two `todo!()` gaps in `describe_delay`."
+hints = ["The first gap is just a text value, like the other branches.", "The second gap is a condition: `ms <= 500` works because the earlier branches already handled ms <= 0."]
+
+[why]
+q = "Why can the second condition be just `ms <= 500` instead of `ms >= 1 && ms <= 500`?"
+options = ["Rust checks ranges automatically", "Earlier branches already caught ms < 0 and ms == 0", "It can't; that's a bug", "`<=` means between"]
+answer = 1
+explain = "`else if` chains run top to bottom, so each branch only sees values the earlier ones rejected."

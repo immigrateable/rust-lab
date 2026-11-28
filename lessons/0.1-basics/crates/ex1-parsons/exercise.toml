@@ -1,0 +1,11 @@
+id = "0.1-ex1"
+kind = "parsons"
+minutes = 8
+task = "Put the given lines into `sum_to` in the right order and fill the one blank."
+hints = ["The `let mut` line comes first and the bare `total` line comes last.", "The blank is the operator that adds to a variable in place."]
+
+[why]
+q = "Why does `sum_to` end with `total` and no semicolon?"
+options = ["Style only", "It makes `total` the function's return value", "Semicolons are optional", "It prints `total`"]
+answer = 1
+explain = "The last expression of a block is its value; with `;` the function would return () and fail to compile."

@@ -1,0 +1,11 @@
+id = "0.1-ex4"
+kind = "write-from-signature"
+minutes = 15
+task = "Write `fizzbuzz(n)` from its doc comment."
+hints = ["Start with `let mut out = String::new();` and loop `for i in 1..=n`.", "Check divisible-by-15 first. `i % 15 == 0`.", "Add a space before every item except the first: `if !out.is_empty() { out.push(' '); }`. Numbers: `out.push_str(&i.to_string())`."]
+
+[why]
+q = "Why check divisible-by-15 before divisible-by-3?"
+options = ["15 is bigger", "Otherwise 15 matches the 3 branch first and never prints FizzBuzz", "Rust evaluates `if` bottom-up", "It doesn't matter"]
+answer = 1
+explain = "`if / else if` stops at the first true branch, so the most specific case must come first."

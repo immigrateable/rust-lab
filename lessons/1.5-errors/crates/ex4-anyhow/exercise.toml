@@ -1,0 +1,11 @@
+id = "1.5-ex4"
+kind = "fill-the-gap"
+minutes = 12
+task = "Fill the gap in `volume_setting` with an anyhow context message, so a bad value reads `volume setting \"loud\": invalid digit found in string`."
+banned = [".unwrap()", ".expect(", "panic!", "unreachable!"]
+hints = ["`.with_context(|| ...)` builds the message only when there's an error.", "The message is `format!(\"volume setting {value:?}\")`."]
+
+[why]
+q = "Why `with_context(|| format!(...))` rather than `context(format!(...))`?"
+options = ["Same thing", "The closure only runs on error, so the happy path doesn't build a String", "context can't take Strings", "with_context retries"]
+answer = 1

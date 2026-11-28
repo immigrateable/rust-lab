@@ -1,0 +1,108 @@
+id = "1.1"
+title = "Ownership and borrowing"
+phase = 1
+week = 1
+prereqs = ["0.1"]
+aquascope = true
+try_reveal = "`print_title(title)` moves the String into the function, so `title` is gone afterwards. Make the function borrow instead: `fn print_title(t: &str)` and call `print_title(&title)`."
+
+[learn_check]
+q = "Which line fails to compile?"
+code = """
+let mut v = vec![1, 2];   // line 1
+let first = &v[0];        // line 2
+v.push(3);                // line 3
+println!("{first}");      // line 4"""
+options = ["Line 2", "Line 3: `push` needs `&mut v` while `first` still borrows v", "Line 4", "None of them"]
+answer = 1
+explain = "`first` is a shared borrow that's still used on line 4, so v can't be borrowed mutably on line 3. Print first, then push."
+
+[[review]]
+q = "After `let b = a;` where `a` is a String, what can you do with `a`?"
+options = ["Use it normally", "Nothing: it was moved into b", "Only read it", "Only print it"]
+answer = 1
+explain = "Assigning a String moves ownership. `a` is no longer valid."
+
+[[review]]
+q = "Why does `let y = x;` leave `x` usable when x is an i32?"
+options = ["i32 is Copy: assigning copies the bits", "i32 is borrowed", "The compiler clones it", "It doesn't"]
+answer = 0
+explain = "Small plain values (integers, bools, chars) implement Copy."
+
+[[review]]
+q = "How many `&mut` borrows of one value can be alive at the same time?"
+options = ["Any number", "One, and no `&` borrows alongside it", "Two", "One per thread"]
+answer = 1
+explain = "Either many shared `&` or exactly one `&mut`."
+
+[[review]]
+q = "A function only reads a list of lines. Best parameter type?"
+options = ["Vec<String>", "&[String]", "&mut Vec<String>", "String"]
+answer = 1
+explain = "Borrow what you only read; a slice accepts a Vec, an array or part of one."
+
+[[review]]
+q = "How do you take a value out from behind `&mut` without copying it?"
+options = ["`*r`", "`std::mem::take(r)` or `std::mem::replace(r, new)`", "`r.clone()`", "You can't"]
+answer = 1
+explain = "`take` leaves the Default in its place; `replace` leaves the value you give."
+
+[[prove_questions]]
+q = "What does this print, or does it fail to compile?"
+code = """
+let s = String::from("hi");
+let t = s;
+println!("{s}");"""
+options = ["hi", "Compile error: s was moved into t", "Empty line", "Runtime panic"]
+answer = 1
+
+[[prove_questions]]
+q = "Does this compile?"
+code = """
+let mut s = String::from("a");
+let r = &s;
+println!("{r}");
+s.push('b');"""
+options = ["Yes: `r` is no longer used when `push` runs", "No: r borrows s", "No: s isn't mut", "Only in release mode"]
+answer = 0
+explain = "A borrow ends at its last use, not at the end of the block."
+
+[[prove_questions]]
+q = "`fn f(v: Vec<String>)`, called as `f(list)`. What happens to `list`?"
+options = ["Still usable", "Moved into f; unusable afterwards", "Copied", "Borrowed until f returns"]
+answer = 1
+
+[[prove_questions]]
+q = "Which signature lets a function add items to the caller's Vec?"
+options = ["fn add(v: &Vec<String>)", "fn add(v: &mut Vec<String>)", "fn add(v: &[String])", "fn add(v: Vec<String>) -> ()"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0507]: cannot move out of `lines[0]` which is behind a mutable reference. Best fix without copying?"
+options = ["`lines[0].clone()`", "`std::mem::replace(&mut lines[0], new)`", "Make lines immutable", "`&lines[0]` and return the reference"]
+answer = 1
+
+[[prove_questions]]
+q = "Why is `.clone()` banned in this lesson's exercises?"
+options = ["It's slow to type", "It copies heap data; borrowing or moving gets the same result for free", "It doesn't compile", "Clippy forbids it"]
+answer = 1
+
+[[cards]]
+front = "Three ownership rules?"
+back = "Each value has one owner; when the owner goes out of scope the value is dropped; assigning or passing a non-Copy value moves it."
+
+[[cards]]
+front = "Borrowing rule?"
+back = "Many `&` OR one `&mut` at a time, and a borrow ends at its last use."
+
+[[cards]]
+front = "Function only reads a String. Parameter type?"
+back = "`&str` (a `&String` turns into `&str` automatically)."
+
+[[cards]]
+front = "Move a value out of `&mut` without copying?"
+back = "`std::mem::take(&mut x)` or `std::mem::replace(&mut x, new)`."
+
+[[cards]]
+front = "Change every item of a Vec in a loop?"
+back = "`for item in v.iter_mut()` (or `for item in &mut v`)."

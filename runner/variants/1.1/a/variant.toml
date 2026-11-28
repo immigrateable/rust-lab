@@ -1,0 +1,2 @@
+task = "`summary` uses `cues` after moving it. Fix it by borrowing; keep `summary`'s signature. Copying is banned and allocations are counted."
+banned = [".clone()", ".to_owned()", ".to_string()", "String::from", ".to_vec()"]

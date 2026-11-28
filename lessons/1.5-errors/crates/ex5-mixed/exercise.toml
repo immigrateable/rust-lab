@@ -1,0 +1,12 @@
+id = "1.5-ex5"
+kind = "mixed"
+minutes = 12
+task = "Write `initials(name)`: the uppercase first letter of each word, in one allocation. \"élodie marie\" gives \"ÉM\"."
+interleaves = "1.2"
+banned = [".to_string()", "format!"]
+hints = ["Loop over `name.split_whitespace()` and take each word's first `char` with `.chars().next()`.", "`c.to_uppercase()` yields chars (some letters uppercase to more than one); `out.extend(c.to_uppercase())`.", "Reserve once: `String::with_capacity(name.len())`."]
+
+[why]
+q = "Why take `.chars().next()` instead of `&word[..1]`?"
+options = ["It's shorter", "`&word[..1]` slices one byte, which panics on letters like É that take two bytes", "chars() allocates less", "No difference"]
+answer = 1

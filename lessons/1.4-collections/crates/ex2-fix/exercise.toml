@@ -1,0 +1,12 @@
+id = "1.4-ex2"
+kind = "fix-the-bug"
+minutes = 12
+task = "`dedupe` gives the right answer but is quadratic, so the 50,000-item test times out. Make it linear; keep the first-seen order."
+banned = [".contains("]
+hints = ["`out.contains` scans everything kept so far, every time.", "Keep a `HashSet` of what you've seen; `seen.insert(x)` returns true the first time."]
+
+[why]
+q = "Why is the HashSet version fast on 50,000 items when the Vec version isn't?"
+options = ["HashSet uses less memory", "Each `insert` check takes about the same time however many items there are; `Vec::contains` grows with every item kept", "HashSet sorts the items", "It runs in parallel"]
+answer = 1
+explain = "n checks × constant time is linear; n checks × up to n steps each is quadratic."

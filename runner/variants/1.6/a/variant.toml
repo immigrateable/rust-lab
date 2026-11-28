@@ -1,0 +1,1 @@
+task = "Fix the module visibility so users can write `variant::Clip` and `variant::mix::duck`, while `dsp` and `model` stay private."

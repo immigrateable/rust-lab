@@ -1,0 +1,1 @@
+task = "Write a `Volume` type that can only hold 0 to 100: private inner value, `Volume::new(v) -> Option<Volume>`, `get()`, and `louder(self, step)` that stops at 100. Building or changing it from outside must not compile."

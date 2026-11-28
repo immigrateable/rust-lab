@@ -1,0 +1,11 @@
+id = "1.6-ex4"
+kind = "mixed"
+minutes = 12
+task = "`render` doesn't compile, and one case prints the wrong thing. Fix both so every subtitle line renders as the doc says."
+interleaves = "1.3"
+hints = ["E0004: which `Line` variant has no arm?", "The guarded Dialogue arm (empty speaker) can never run where it is. Arms are tried top to bottom."]
+
+[why]
+q = "Why did the empty-speaker case print \": hola\" before your fix?"
+options = ["The guard was wrong", "The general Dialogue arm came first and matched every Dialogue, so the guarded arm never ran", "format! adds the colon", "Strings were empty"]
+answer = 1

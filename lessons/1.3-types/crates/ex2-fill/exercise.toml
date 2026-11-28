@@ -1,0 +1,11 @@
+id = "1.3-ex2"
+kind = "fill-the-gap"
+minutes = 10
+task = "Fill the two gaps in `parse_mm_ss`: one `let ... else` branch and one range check."
+hints = ["The else branch must leave the function: `return Stamp::Invalid(\"not a number\")`.", "Seconds are invalid when `sec >= 60`."]
+
+[why]
+q = "Why does `let (Ok(m), Ok(sec)) = (...) else { return ... };` need the `else` block to return?"
+options = ["Style", "After the let, `m` and `sec` must exist; if the pattern fails there's nothing to bind, so the code must leave", "else blocks always return", "To free memory"]
+answer = 1
+explain = "let-else either binds every name in the pattern or diverges; there's no third option."

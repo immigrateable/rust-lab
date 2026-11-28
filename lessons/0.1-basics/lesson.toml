@@ -1,0 +1,107 @@
+id = "0.1"
+title = "Rust basics for JS developers"
+phase = 0
+week = 0
+try_reveal = "Variables are immutable by default. Write `let mut count = 0;` so `count += 1` is allowed. The compiler's `help:` line says exactly this."
+
+[learn_check]
+q = "What happens with this function?"
+code = """
+fn add_one(x: i32) -> i32 {
+    x + 1;
+}"""
+options = ["It returns x + 1", "Compile error: the body ends in a statement, so it returns ()", "It returns 0", "It panics at runtime"]
+answer = 1
+explain = "A trailing `;` turns the expression into a statement, so the block's value is (), not i32."
+
+[[review]]
+q = "Which line lets you change `x` later?"
+options = ["let x = 5;", "let mut x = 5;", "const x = 5;", "var x = 5;"]
+answer = 1
+explain = "Bindings are immutable unless marked `mut`."
+
+[[review]]
+q = "What is the value of this block?"
+code = """
+let y = if 3 > 2 { "big" } else { "small" };"""
+options = ["\"big\"", "\"small\"", "true", "It doesn't compile"]
+answer = 0
+explain = "`if` is an expression; each branch's last expression is its value."
+
+[[review]]
+q = "Where does the compiler tell you the file and line of an error?"
+options = ["The `error[E…]` line", "The `-->` line", "The `help:` line", "It doesn't"]
+answer = 1
+explain = "`--> src/lib.rs:3:5` is file:line:column."
+
+[[review]]
+q = "`for i in 0..3` runs with which values of i?"
+options = ["0, 1, 2", "0, 1, 2, 3", "1, 2, 3", "1, 2"]
+answer = 0
+explain = "`a..b` excludes b; `a..=b` includes it."
+
+[[review]]
+q = "`u32` vs `i32`?"
+options = ["u32 is faster", "u32 can't be negative; i32 can", "i32 is 64 bits", "They are the same"]
+answer = 1
+explain = "u = unsigned (0 and up), i = signed. Both are 32 bits."
+
+[[prove_questions]]
+q = "error[E0384]: cannot assign twice to immutable variable `n`. What fixes it?"
+options = ["Add `mut` where `n` is declared", "Use `const n`", "Add a semicolon", "Change the type to u64"]
+answer = 0
+
+[[prove_questions]]
+q = "error[E0308]: mismatched types, expected `u64`, found `u32`. Which change compiles without risk of losing values?"
+options = ["`x as u16`", "`u64::from(x)`", "`x.to_string()`", "Delete the return type"]
+answer = 1
+explain = "`u64::from` converts losslessly; `as` can truncate when narrowing."
+
+[[prove_questions]]
+q = "What does this print?"
+code = """
+let mut t = 0;
+for i in 1..=3 { t += i; }
+println!("{t}");"""
+options = ["3", "6", "5", "It doesn't compile"]
+answer = 1
+
+[[prove_questions]]
+q = "What is wrong here?"
+code = """
+fn half(x: f64) -> f64 {
+    return x / 2;
+}"""
+options = ["`return` isn't allowed", "2 is an integer; write 2.0", "f64 can't be divided", "Nothing"]
+answer = 1
+explain = "Rust never mixes integer and float types implicitly."
+
+[[prove_questions]]
+q = "Which command runs the tests of one crate?"
+options = ["cargo run -p name", "cargo test -p name", "cargo build --tests", "rustc --test"]
+answer = 1
+
+[[prove_questions]]
+q = "`dbg!(total)` prints what?"
+options = ["Only the value", "File, line, the expression and its value", "Nothing in release builds", "A stack trace"]
+answer = 1
+
+[[cards]]
+front = "How do you make a variable changeable?"
+back = "`let mut x = …;`"
+
+[[cards]]
+front = "What does a function return if its last line has no semicolon?"
+back = "The value of that last expression."
+
+[[cards]]
+front = "Range that includes the end?"
+back = "`a..=b` (while `a..b` excludes b)."
+
+[[cards]]
+front = "Lossless way to turn a u32 into a u64?"
+back = "`u64::from(x)` (or `x.into()`)."
+
+[[cards]]
+front = "Three parts of a compiler error to read first?"
+back = "The code (E0384), the `-->` location, the `help:` line."
