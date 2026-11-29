@@ -1,0 +1,96 @@
+id = "2.5"
+title = "Lifetimes"
+phase = 2
+week = 7
+prereqs = ["2.4"]
+try_reveal = "The result is a reference, and the compiler must know what it borrows from: `a`, `b`, or either. Name one lifetime and use it on both inputs and the output: `fn longer<'a>(a: &'a str, b: &'a str) -> &'a str`. That says \"the result lives no longer than the shorter of a and b\"."
+
+[learn_check]
+q = "`fn first_word(text: &str) -> &str` compiles without any `'a`. Why?"
+options = ["Lifetimes are optional everywhere", "There is one input reference, so elision ties the output to it", "`&str` is always 'static", "The function copies the word"]
+answer = 1
+explain = "Elision rule: one reference in, the reference out borrows from it. With two or more inputs (and no `&self`) you name it yourself."
+
+[[review]]
+q = "What does `'a` in `fn pick<'a>(a: &'a str, b: &str) -> &'a str` promise?"
+options = ["a lives forever", "The result borrows from `a` only: it stays valid while `a` does, whatever happens to `b`", "a and b live equally long", "The result is copied"]
+answer = 1
+
+[[review]]
+q = "A struct field is `&str`. What must the struct say?"
+options = ["Nothing", "A lifetime parameter: `struct Line<'a> { text: &'a str }`", "`#[derive(Lifetime)]`", "It must be `&'static str`"]
+answer = 1
+
+[[review]]
+q = "In `fn find(&self, q: &str) -> &str` (no lifetimes written), the result borrows from?"
+options = ["q", "self: with `&self` among the inputs, elision uses its lifetime", "Nothing", "Both equally"]
+answer = 1
+
+[[review]]
+q = "A function builds a String and wants to return it. Which return type?"
+options = ["`&str`", "`String`: hand over the owned value; a reference to a local would dangle", "`&'static str`", "`&'a String`"]
+answer = 1
+
+[[review]]
+q = "Where do string literals like `\"Song\"` live?"
+options = ["On the stack of the caller", "In the program's binary, for the whole run: their type is `&'static str`", "On the heap", "In a String"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0106]: missing lifetime specifier on `fn pick(cues: &[Cue], fallback: &str) -> &str`. The result is a cue's text or `fallback`. Fix?"
+options = ["Return `String` with `.to_string()` everywhere", "`fn pick<'a>(cues: &'a [Cue], fallback: &'a str) -> &'a str`", "`fn pick(cues: &'static [Cue], fallback: &str) -> &str`", "Add `#[allow(missing_lifetimes)]`"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0515]: cannot return value referencing local variable `title`, in a function that does `let title = format!(...); Line { text: &title }`. Fix?"
+options = ["Add `<'a>` to the function", "Make the struct own the text (`text: String`) and move `title` in", "Use `&'static title`", "Clone the reference"]
+answer = 1
+
+[[prove_questions]]
+q = "Which call compiles?"
+code = """
+pub struct Track<'a> { cues: &'a [Cue] }
+impl<'a> Track<'a> {
+    pub fn first(&self) -> Option<&'a Cue> { self.cues.first() }
+}
+// A
+let c = { let t = Track { cues: &cues }; t.first() };
+// B
+let c = { let v = vec![cue()]; let t = Track { cues: &v }; t.first() };"""
+options = ["Both", "A only: the result borrows `cues`, which is still alive; in B the Vec it borrows is dropped", "B only", "Neither"]
+answer = 1
+
+[[prove_questions]]
+q = "Do lifetime annotations make a value live longer?"
+options = ["Yes, `'static` keeps it alive", "No: they only describe how borrows relate; the compiler checks the code against them", "Only inside structs", "Only for Strings"]
+answer = 1
+
+[[prove_questions]]
+q = "`impl<'a> Cursor<'a> { fn next_by(&mut self, who: &str) -> Option<&Cue> }`. Why does `let a = c.next_by(\"Ana\"); let b = c.next_by(\"Ben\"); use(a);` fail?"
+options = ["next_by can't be called twice", "Elided, the result borrows `&mut self`, so `a` keeps the cursor mutably borrowed; return `Option<&'a Cue>`", "who must be 'static", "Cue is not Copy"]
+answer = 1
+
+[[prove_questions]]
+q = "A method-level lifetime: which signature lets the results outlive the matcher?"
+options = ["`fn find(&self, cues: &[Cue]) -> Vec<&Cue>`", "`fn find<'c>(&self, cues: &'c [Cue]) -> Vec<&'c Cue>`", "`fn find(&'static self, cues: &[Cue]) -> Vec<&Cue>`", "`fn find(self, cues: &[Cue]) -> Vec<Cue>`"]
+answer = 1
+
+[[cards]]
+front = "Result from one of two inputs?"
+back = "`fn longer<'a>(a: &'a str, b: &'a str) -> &'a str`"
+
+[[cards]]
+front = "Struct holding a slice?"
+back = "`struct Line<'a> { text: &'a str }` and `impl<'a> Line<'a> { ... }`"
+
+[[cards]]
+front = "Elision rules?"
+back = "Each input reference gets its own lifetime. One input: the output uses it. `&self` present: the output uses self's."
+
+[[cards]]
+front = "Method result that outlives the struct?"
+back = "Return the struct's lifetime: `fn at(&self, ms: u64) -> Option<&'a Cue>`"
+
+[[cards]]
+front = "Lifetime error you can't annotate away?"
+back = "Returning a reference to a local. Return the owned value (`String`, `Vec`) instead."

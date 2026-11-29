@@ -1,0 +1,13 @@
+id = "2.5-ex4"
+kind = "mixed"
+minutes = 18
+task = "Write `parse_blocks` and `longest_line` for SRT text, and make `Block` borrow from the source instead of copying it. The file in `checks/` keeps blocks after their source is dropped: it must fail to compile."
+interleaves = "1.5"
+must_not_compile = ["checks/outlives_source.rs"]
+hints = ["Borrowing: `pub struct Block<'a> { pub index: u32, pub timing: &'a str, pub lines: Vec<&'a str> }`, and `parse_blocks(src: &str) -> Result<Vec<Block<'_>>, String>`.", "Errors as values (1.5): give each block its number with `enumerate`, parse it in a helper returning `Result<Block<'_>, String>`, and `collect()` the Results into one Result. Inside: `lines.next().and_then(|l| l.parse().ok()).ok_or_else(|| format!(\"block {n}: bad index\"))?`.", "`longest_line` has two lifetimes in its input (the slice's and the Blocks'). The line comes from the source, so: `fn longest_line<'a>(blocks: &[Block<'a>]) -> Option<&'a str>`. The first longest: `.min_by_key(|l| std::cmp::Reverse(l.len()))`."]
+
+[why]
+q = "Why `fn longest_line<'a>(blocks: &[Block<'a>]) -> Option<&'a str>` and not `&'a [Block<'a>]`?"
+options = ["Both mean the same", "The line points into the source text; tying it to the Vec of blocks too would end it when the Vec is dropped", "`&'a [Block<'a>]` doesn't compile anywhere", "Shorter signatures are faster"]
+answer = 1
+explain = "Name only the lifetime the result really comes from. The extra `'a` on the slice forces the Vec to live as long as the line."

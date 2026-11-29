@@ -1,0 +1,11 @@
+id = "2.5-ex1"
+kind = "parsons"
+minutes = 8
+task = "Arrange the lines into `parse_line`: split `\"Ana: hello\"` into a `Line` whose two fields are slices of `raw`, both trimmed. No copies: `Line` holds `&str`s."
+hints = ["`split_once(':')?` comes first: without a colon there is nothing to split, and `?` returns None.", "Trim the speaker before you test it for emptiness, or `\"  : hi\"` gets through with a blank speaker."]
+
+[why]
+q = "`parse_line` returns `Option<Line<'_>>`. What does the `'_` tell the caller?"
+options = ["Nothing, it's only decoration", "The Line borrows from `raw`: it can't outlive the string it was cut from", "The Line lives until the program ends", "The Line owns copies of the text"]
+answer = 1
+explain = "`'_` is the elided lifetime written out: the one input reference, `raw`. The compiler then stops you from using a Line after its source is dropped."

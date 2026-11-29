@@ -1,0 +1,2 @@
+task = "Fix the signatures of `Matcher::find` and `Matcher::highlight` so their results borrow what they were given, not the matcher, then write both."
+banned = ["clone", "to_owned", "format!"]

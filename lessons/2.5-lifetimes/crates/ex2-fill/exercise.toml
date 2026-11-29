@@ -1,0 +1,11 @@
+id = "2.5-ex2"
+kind = "fill-the-gap"
+minutes = 12
+task = "`Track` is a view over cues it doesn't own. Fill in the two `___` types, then write `at` and `matching`. What `at` returns must stay usable after the Track is gone."
+hints = ["The field holds the borrowed slice: `cues: &'a [Cue]`.", "`at` returns `Option<&'a Cue>`, not `Option<&Cue>`. Elided, `&Cue` would borrow from `&self` (the Track), and the test that drops the Track first would fail with E0597.", "`at`: `self.cues.iter().find(|c| c.start_ms <= ms && ms < c.end_ms)`. `matching`: filter on `c.text.contains(word)`, map to `c.text.as_str()`, collect."]
+
+[why]
+q = "Why `-> Option<&'a Cue>` and not `-> Option<&Cue>` on `fn at(&self, ...)`?"
+options = ["They mean the same", "Elided, the result would borrow the Track (`&self`); `'a` ties it to the cues, so it outlives the Track", "`'a` makes the Cue live forever", "`&Cue` would copy the Cue"]
+answer = 1
+explain = "With `&self` among the inputs, elision gives the output self's lifetime. Naming `'a` says the cue comes from the slice the Track points at."

@@ -1,0 +1,1 @@
+task = "Write `Cursor::next_by` and fix its return type so a caller can hold several results at once. Each result borrows the cues, not the cursor."

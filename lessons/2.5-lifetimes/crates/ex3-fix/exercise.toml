@@ -1,0 +1,11 @@
+id = "2.5-ex3"
+kind = "fix-the-bug"
+minutes = 10
+task = "Two compile errors, one after the other. Fix `first_speaker` so it still returns a borrowed `&str`, then fix `summary` so its result can outlive the cues it was built from."
+hints = ["E0106 \"missing lifetime specifier\": with two reference inputs the compiler can't guess which one the result comes from. Here it can be either: `fn first_speaker<'a>(cues: &'a [Cue], fallback: &'a str) -> &'a str`.", "E0515 \"cannot return value referencing local variable `title`\": `title` is dropped when `summary` returns, so nothing may point at it. No lifetime fixes that. Make the struct own its text: `pub title: String`, and drop the `<'a>`."]
+
+[why]
+q = "Why can't any lifetime annotation fix `Summary { title: &title }` in `summary`?"
+options = ["Annotations are optional", "`title` is a local String dropped at the end of the function; a reference to it would dangle, so the struct must own it", "Structs can't hold references", "format! returns a &str"]
+answer = 1
+explain = "Lifetimes describe how long borrows already live; they never extend one. Data built inside a function must be returned owned."

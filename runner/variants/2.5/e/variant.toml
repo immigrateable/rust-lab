@@ -1,0 +1,2 @@
+task = "Fix `label` (it needs `'static`), write `name_or_label`, and give `labels` a return type whose labels don't borrow the slice."
+banned = ["String", "to_owned", "to_string", "Box::leak", "format!"]

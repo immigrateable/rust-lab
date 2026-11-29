@@ -1,0 +1,2 @@
+task = "Give `Header` the right field types and lifetime, then write `split_header`: it cuts a VTT file into its header fields and the body, all as slices of the input. No copies."
+banned = ["String", "to_owned", "to_string", "clone", "format!"]

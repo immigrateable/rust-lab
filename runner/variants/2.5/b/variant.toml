@@ -1,0 +1,2 @@
+task = "Finish `Words`: an iterator over the words of a text, where each word is a slice of that text, so the words outlive the iterator. No splitting helpers: walk the text with `find` and `split_at`."
+banned = ["split_whitespace", "split_ascii", "split(", "String", "to_owned", "to_string", "Vec"]

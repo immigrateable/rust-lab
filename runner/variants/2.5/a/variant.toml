@@ -1,0 +1,2 @@
+task = "Add the lifetimes `text_or` and `who_said` need, then write them. Each result must borrow only from what it really comes from, so callers can drop the rest. Results stay borrowed: no copies."
+banned = ["clone", "to_owned", "to_string", "String::", "format!"]
