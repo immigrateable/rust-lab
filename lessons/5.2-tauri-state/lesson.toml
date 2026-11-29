@@ -1,0 +1,87 @@
+id = "5.2"
+title = "App state and events"
+phase = 5
+week = 17
+prereqs = ["5.1"]
+try_reveal = "Managed state is shared by every command, and commands run on several threads, so it must be `Send + Sync`. `RefCell` isn't Sync (E0277). Use `Mutex<T>` (or `RwLock`, or atomics): `State<'_, Mutex<Vec<String>>>`."
+
+[learn_check]
+q = "A command needs the list of open files. Where does the list live?"
+options = ["A global `static mut`", "In managed state: `.manage(Files(Mutex::new(vec![])))` in setup and `files: State<'_, Files>` as a command parameter", "In the frontend only", "In a file on disk"]
+answer = 1
+explain = "Tauri stores one value per type and hands commands a reference. A Mutex inside makes it changeable from any thread."
+
+[[review]]
+q = "What does `app.emit(\"track-changed\", payload)` do?"
+options = ["Calls a command", "Sends an event with a JSON payload to every listener: the frontend's `listen('track-changed', ...)` and backend listeners", "Writes a log", "Nothing without a window"]
+answer = 1
+
+[[review]]
+q = "How does a command get the AppHandle to emit events?"
+options = ["A global", "Add a parameter `app: AppHandle<R>` (or `AppHandle`); Tauri fills it in, it's not a JS argument", "From State", "It can't"]
+answer = 1
+
+[[review]]
+q = "Two commands both need settings and stats. How many `manage` calls?"
+options = ["One with a tuple", "One per type: `.manage(Settings(..)).manage(Stats(..))`; each command asks for the ones it needs", "Commands can only have one state", "Two apps"]
+answer = 1
+
+[[review]]
+q = "What happens if a command asks for `State<'_, T>` that was never managed?"
+options = ["It's created automatically", "The invoke fails with \"state not managed\"", "It gets Default", "Compile error"]
+answer = 1
+
+[[review]]
+q = "Where do you put work that must run once when the app starts?"
+options = ["In main before run", "In `.setup(|app| { ...; Ok(()) })`, which gets the app (to manage state, listen for events)", "In every command", "In tauri.conf.json"]
+answer = 1
+
+[[prove_questions]]
+q = "invoke fails: \"state not managed for field `track` on command `load`\". Setup has `.manage(Mutex::new(Track::default()))`; the command takes `track: State<'_, Track>`. Fix?"
+options = ["Manage it twice", "Ask for the exact managed type: `State<'_, Mutex<Track>>`", "Use AppHandle", "Make Track Clone"]
+answer = 1
+
+[[prove_questions]]
+q = "The frontend listens for `track-changed` but nothing arrives; the backend emits `trackChanged`. Fix?"
+options = ["Restart", "Use the same event name on both sides (here `track-changed`)", "Emit twice", "Use emit_to"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0277]: `RefCell<Vec<String>>` cannot be shared between threads safely, on `.manage(...)`. Fix?"
+options = ["unsafe impl Sync", "`Mutex<Vec<String>>`", "Rc<RefCell>", "Clone it per command"]
+answer = 1
+
+[[prove_questions]]
+q = "A command locks the state, then emits an event whose listener calls another command needing the same lock. Risk?"
+options = ["None", "A deadlock if the lock is still held; release it (end the guard's scope) before emitting", "The event is lost", "Two copies of state"]
+answer = 1
+
+[[prove_questions]]
+q = "What should an event payload be?"
+options = ["Any Rust type", "Anything Serialize, usually a small struct or number the frontend needs", "A String only", "A Vec<u8>"]
+answer = 1
+
+[[prove_questions]]
+q = "The backend must react when the frontend emits `ping`. Where?"
+options = ["In a command loop", "Register `app.listen_any(\"ping\", |event| ...)` in setup", "In main.rs after run", "Impossible"]
+answer = 1
+
+[[cards]]
+front = "Shared state?"
+back = "`struct Notes(Mutex<Vec<String>>);` `.manage(Notes(Default::default()))`, command param `notes: State<'_, Notes>`."
+
+[[cards]]
+front = "Emit to the frontend?"
+back = "`use tauri::Emitter; app.emit(\"name\", payload)?` with `app: AppHandle<R>` as a command parameter."
+
+[[cards]]
+front = "Listen in JS?"
+back = "`import { listen } from '@tauri-apps/api/event'; await listen('name', (e) => e.payload)`."
+
+[[cards]]
+front = "Listen in Rust?"
+back = "`use tauri::Listener; app.listen_any(\"name\", |e| e.payload())` (a JSON string)."
+
+[[cards]]
+front = "Startup work?"
+back = "`.setup(|app| { app.manage(Library::load()?); Ok(()) })`"

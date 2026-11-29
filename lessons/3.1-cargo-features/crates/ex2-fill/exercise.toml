@@ -1,0 +1,12 @@
+id = "3.1-ex2"
+kind = "fill-the-gap"
+minutes = 8
+task = "`to_json` should only exist with the `json` feature, which also brings in serde_json (see Cargo.toml). Fill in the two `___`, then write `to_text`."
+test_features = ["json"]
+hints = ["The attribute: `#[cfg(feature = \"json\")]`.", "Inside `features`, a value you can test with `if`: `cfg!(feature = \"json\")`.", "`to_text`: `cues.iter().map(|c| format!(\"{} {}\\n\", c.ms, c.text)).collect()`."]
+
+[why]
+q = "Why does the default build compile even though `to_json` uses serde_json, which isn't built then?"
+options = ["serde_json is always built", "With the feature off, `to_json` is removed before type checking, so nothing refers to serde_json", "Cargo downloads it on demand", "The compiler ignores unknown crates"]
+answer = 1
+explain = "`#[cfg]` removes the whole function. The optional dependency and the code that uses it come and go together."

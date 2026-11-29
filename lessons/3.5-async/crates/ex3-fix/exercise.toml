@@ -1,0 +1,11 @@
+id = "3.5-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Two bugs. `load_three` doesn't compile. Once it does, it's too slow: the three loads don't depend on each other, so make them run at the same time. The first error must still come back."
+hints = ["E0277 on `load(a)?`: `load(a)` is a Future, not a Result yet. Await it first: `load(a).await?`.", "Awaiting one after another takes 300 ms. `let (x, y, z) = tokio::try_join!(load(a), load(b), load(c))?;` runs them together and stops at the first Err."]
+
+[why]
+q = "Why didn't the three `.await`s run at the same time?"
+options = ["tokio is single-threaded", "Each `.await` waits for that future to finish before the next line runs; concurrency needs join!/spawn", "load is blocking", "They did"]
+answer = 1
+explain = "`.await` is sequential, like in JavaScript. Concurrency is explicit: join!, try_join!, spawn, JoinSet."

@@ -1,0 +1,11 @@
+id = "5.1-ex1"
+kind = "parsons"
+minutes = 6
+task = "Put the lines in place: mark both functions as commands and register them in `setup`. The test calls them through Tauri's mock runtime, the way the frontend's invoke does."
+hints = ["`#[tauri::command]` goes directly above each `pub fn` inside the module.", "`setup` returns the builder with the handler: `builder.invoke_handler(tauri::generate_handler![commands::word_count, commands::shout])`."]
+
+[why]
+q = "Why is `setup` generic over `R: tauri::Runtime`?"
+options = ["Style", "The real app uses the Wry runtime and tests use the mock one; one generic setup serves both", "Commands require it", "To run faster"]
+answer = 1
+explain = "Write the app wiring once and run it on whichever runtime the caller picks."

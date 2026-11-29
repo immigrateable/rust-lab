@@ -1,0 +1,4 @@
+task = "`merge` takes one or more input files, an optional repeatable `--exclude <WORD>`, and treats everything after `--` as files too. Define `Args` and write `parse`."
+
+[dependencies]
+clap = '{ version = "4", features = ["derive"] }'

@@ -1,0 +1,11 @@
+id = "4.7-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Two bugs in `ext/content.js`. `caption(ms)` shows undefined instead of the worker's text. And after the popup changes the settings, `currentSettings()` holds a `{oldValue, newValue}` object instead of the settings. Fix both."
+hints = ["`chrome.runtime.sendMessage` returns a Promise. `caption` must be `async` and `await` it before reading `.text`.", "An onChanged listener gets `changes.settings = { oldValue, newValue }`. Store `changes.settings.newValue`, and only when `changes.settings` exists."]
+
+[why]
+q = "Why does onChanged give both oldValue and newValue?"
+options = ["To save memory", "Listeners often need to know what changed from what (e.g. only redraw when fontSize differs); newValue is the current value", "Chrome bug", "For undo only"]
+answer = 1
+explain = "Each change is described, not just announced. Read `.newValue` for the current state."

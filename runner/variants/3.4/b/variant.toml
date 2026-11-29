@@ -1,0 +1,2 @@
+task = "Write a worker pool: `workers` threads share one channel of jobs; each squares its job and sends the result back. Return the sum of all squares."
+required = ["mpsc", "Mutex"]

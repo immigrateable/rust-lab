@@ -1,0 +1,5 @@
+task = "Write `load_all`: call `load` for every item, add up the successes, log each failure as an error with `item` and `error` fields and keep going, then log the totals at info."
+
+[dependencies]
+tracing = "0.1"
+tracing-subscriber = "0.3"

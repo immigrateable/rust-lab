@@ -1,0 +1,7 @@
+task = "Write three commands, `add`, `sub` and `div`, on two integers `a` and `b`, and register all three. `div` rejects with \"division by zero\"."
+testkit_features = ["tauri"]
+
+[dependencies]
+tauri = "2"
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

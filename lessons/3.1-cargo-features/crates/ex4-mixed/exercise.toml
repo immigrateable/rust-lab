@@ -1,0 +1,13 @@
+id = "3.1-ex4"
+kind = "mixed"
+minutes = 15
+task = "Write three exporters behind `Export`: `Text` in every build, `Srt` only with the `srt` feature (on by default) and `Json` only with `json`. `exporters` lists the ones this build has; `exporter` finds one by name. The check runs the tests with default features and with `--features json`."
+interleaves = "2.6"
+test_features = ["json"]
+hints = ["Trait objects (2.6): `exporters` returns `Vec<Box<dyn Export>>`. Start with `let mut v: Vec<Box<dyn Export>> = vec![Box::new(Text)];`.", "Put `#[cfg(feature = \"srt\")]` on the `Srt` struct, on its impl, and on the statement that pushes it: `#[cfg(feature = \"srt\")] v.push(Box::new(Srt));`.", "`exporter(name)`: `exporters().into_iter().find(|e| e.name() == name)`. Formats: text `\"{ms} {text}\\n\"`; srt `\"{n}: {text}\\n\"` numbered from 1; json `[{\"ms\":1,\"text\":\"a\"}]` with `{:?}` for the text."]
+
+[why]
+q = "Why must the line that pushes `Srt` also carry `#[cfg(feature = \"srt\")]`?"
+options = ["Style only", "Without the feature the type `Srt` doesn't exist, so any unguarded mention of it fails to compile", "Pushing is slow", "cfg only works on statements"]
+answer = 1
+explain = "Every use of a cfg'd item must be cfg'd the same way. cfg attributes work on statements and expressions too, not only on items."

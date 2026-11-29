@@ -1,0 +1,5 @@
+task = "Write `bump`: increase a Chrome extension version string by one part (major, minor or patch), resetting the parts after it, and reject versions Chrome wouldn't accept."
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

@@ -1,0 +1,16 @@
+[package]
+name = "rustdub"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+subcore = { path = "../../../2.8-subcore/crates/subcore" }
+wasm-bindgen = "=0.2.130"
+
+[dev-dependencies]
+testkit = { path = "../../../../testkit" }
+serde_json = "1"

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-#[derive(Deserialize, Serialize, Clone)]
+#[derive(Deserialize, Serialize, Clone, Default)]
 pub struct Question {
     pub q: String,
     #[serde(default)]
@@ -32,11 +32,31 @@ pub struct LessonMeta {
     pub prereqs: Vec<String>,
     #[serde(default)]
     pub aquascope: bool,
+    /// A phase project: only a brief (learn.md) and exercise crates (milestones). No Try,
+    /// questions, cards or Prove variants.
+    #[serde(default)]
+    pub project: bool,
+    #[serde(default)]
     pub try_reveal: String,
+    #[serde(default)]
     pub learn_check: Question,
+    #[serde(default)]
     pub review: Vec<Question>,
+    #[serde(default)]
     pub prove_questions: Vec<Question>,
+    #[serde(default)]
     pub cards: Vec<Card>,
+}
+
+/// Extra targets an exercise or variant is checked on.
+#[derive(Deserialize, Serialize, Default)]
+pub struct Targets {
+    /// Also build the library for these targets, e.g. "wasm32-unknown-unknown".
+    #[serde(default)]
+    pub targets: Vec<String>,
+    /// Also run the tests on wasm32 through wasm-bindgen-test-runner (Node).
+    #[serde(default)]
+    pub wasm_tests: bool,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -64,6 +84,12 @@ pub struct ExerciseMeta {
     /// Earlier skill this unlabelled item practises (interleaving). Never shown to the learner.
     #[serde(default)]
     pub interleaves: Option<String>,
+    /// Exercises this crate depends on by path (a project built on an earlier one). `verify`
+    /// puts their solutions in place too.
+    #[serde(default)]
+    pub requires: Vec<String>,
+    #[serde(flatten)]
+    pub targets: Targets,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -80,6 +106,14 @@ pub struct VariantMeta {
     /// Extra crates for the generated prove crate, name -> version.
     #[serde(default)]
     pub dependencies: BTreeMap<String, String>,
+    /// `[features]` of the generated prove crate, name -> what it enables.
+    #[serde(default)]
+    pub features: BTreeMap<String, Vec<String>>,
+    /// Features of the testkit dev-dependency, e.g. ["tauri"].
+    #[serde(default)]
+    pub testkit_features: Vec<String>,
+    #[serde(flatten)]
+    pub targets: Targets,
 }
 
 pub struct Exercise {
@@ -97,7 +131,8 @@ pub struct Variant {
 pub struct Lesson {
     pub meta: LessonMeta,
     pub dir: PathBuf,
-    pub try_pkg: String,
+    /// None for a project, which has no Try.
+    pub try_pkg: Option<String>,
     pub try_dir: PathBuf,
     pub exercises: Vec<Exercise>,
     pub variants: Vec<Variant>,
@@ -173,18 +208,19 @@ pub fn load(root: &Path) -> Result<Catalog, String> {
     for dir in subdirs(&root.join("lessons")) {
         let meta: LessonMeta = parse(&dir.join("lesson.toml"))?;
         let where_ = format!("lesson {}", meta.id);
-        if meta.review.is_empty() || meta.prove_questions.len() < 3 {
+        if !meta.project && (meta.review.is_empty() || meta.prove_questions.len() < 3) {
             return Err(format!(
                 "{where_}: needs ≥ 1 review and ≥ 3 prove questions"
             ));
         }
-        for q in meta
-            .review
-            .iter()
-            .chain(&meta.prove_questions)
-            .chain([&meta.learn_check])
-        {
+        for q in meta.review.iter().chain(&meta.prove_questions) {
             check_question(q, &where_)?;
+        }
+        if !meta.project {
+            check_question(&meta.learn_check, &where_)?;
+            if meta.try_reveal.trim().is_empty() {
+                return Err(format!("{where_}: needs try_reveal"));
+            }
         }
         let mut try_dir = PathBuf::new();
         let mut exercises = Vec::new();
@@ -201,7 +237,7 @@ pub fn load(root: &Path) -> Result<Catalog, String> {
                 dir: c,
             });
         }
-        if try_dir.as_os_str().is_empty() || exercises.is_empty() {
+        if (try_dir.as_os_str().is_empty() && !meta.project) || exercises.is_empty() {
             return Err(format!("{where_}: needs crates/try and ≥ 1 exercise"));
         }
         let mut variants = Vec::new();
@@ -216,7 +252,11 @@ pub fn load(root: &Path) -> Result<Catalog, String> {
             });
         }
         lessons.push(Lesson {
-            try_pkg: package_name(&try_dir)?,
+            try_pkg: if meta.project {
+                None
+            } else {
+                Some(package_name(&try_dir)?)
+            },
             try_dir,
             meta,
             dir,

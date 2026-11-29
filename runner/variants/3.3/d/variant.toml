@@ -1,0 +1,2 @@
+task = "Write `load_config`: read `key = value` lines into `Config`. A missing file gives the defaults; any other I/O error comes back. Unknown keys, blank lines and lines starting with `#` are ignored; a bad number for a known key is an `InvalidData` error."
+banned = ["exists()", "unwrap_or_default"]

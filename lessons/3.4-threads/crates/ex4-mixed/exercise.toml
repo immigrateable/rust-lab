@@ -1,0 +1,13 @@
+id = "3.4-ex4"
+kind = "mixed"
+minutes = 15
+task = "Write `word_counts`: split the texts into `threads` groups, count words in each group on its own thread, then merge the counts. The result must equal a plain single-threaded count."
+interleaves = "1.4"
+required = ["thread::"]
+hints = ["Groups: `texts.chunks(texts.len().div_ceil(threads.max(1)).max(1))` gives at most `threads` slices.", "Inside `thread::scope`, each thread builds its own `HashMap<String, usize>`: no lock needed while counting.", "Collections (1.4): merge with `for (w, n) in part { *total.entry(w).or_insert(0) += n; }`."]
+
+[why]
+q = "Why give each thread its own HashMap and merge at the end, instead of one `Arc<Mutex<HashMap>>`?"
+options = ["Mutex doesn't work with HashMap", "No thread waits for a lock while counting; the one merge at the end is cheap", "It uses less memory", "HashMaps can't be shared"]
+answer = 1
+explain = "Shared locks serialize the work again. Split, work alone, combine: the fastest pattern when it fits."

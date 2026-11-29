@@ -1,0 +1,5 @@
+task = "Define `Args` so clap itself rejects out-of-range values: `--font-size` from 8 to 72, `--lines` from 1 to 3. Write `parse`; don't check the ranges after parsing."
+banned = ["if a.", "if args.", "> 72", "< 8"]
+
+[dependencies]
+clap = '{ version = "4", features = ["derive"] }'

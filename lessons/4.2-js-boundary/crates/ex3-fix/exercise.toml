@@ -1,0 +1,13 @@
+id = "4.2-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Two bugs. First it doesn't compile. Then the page's JavaScript reads `counts.ana` and gets undefined: make the counts arrive as a plain object."
+targets = ["wasm32-unknown-unknown"]
+wasm_tests = true
+hints = ["E0277 \"`?` couldn't convert the error to `String`\": return `Result<JsValue, JsError>`; JsError converts from serde_wasm_bindgen's error.", "A HashMap serializes to a JS `Map` by default. Use the JSON-compatible serializer: `counts.serialize(&serde_wasm_bindgen::Serializer::json_compatible())?` (needs `use serde::Serialize`)."]
+
+[why]
+q = "Why does serde-wasm-bindgen turn a HashMap into a JS Map by default?"
+options = ["A bug", "Map keys may be any type and keep their types; a plain object only has string keys. json_compatible() picks objects when you know keys are strings", "Maps are faster", "JS has no objects"]
+answer = 1
+explain = "Both are valid JS; choose the one the JS side expects. JSON.stringify of a Map gives `{}`, a classic surprise."

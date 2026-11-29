@@ -1,0 +1,1 @@
+task = "Implement `Format` for `Srt` and `Plain`, then write `format_for`, which picks one by name at run time, and `all`."

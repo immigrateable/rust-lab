@@ -1,0 +1,12 @@
+id = "3.2-ex4"
+kind = "mixed"
+minutes = 18
+task = "Write `run`, the whole program minus the real terminal: it gets the arguments and the input text and returns the exit code and what to print. Define the CLI with clap; errors are values (1.5) that become exit codes."
+interleaves = "1.5"
+hints = ["Parse with `Cli::try_parse_from(args)`. On Err: exit 0 for `ErrorKind::DisplayHelp` and `DisplayVersion`, otherwise 2, and print `e.to_string()` in both cases.", "Errors as values (1.5): a helper `fn exec(cmd: &Cmd, input: &str) -> Result<String, String>` that `run` turns into `(0, out)` or `(1, msg)`. Parse lines into `(line_no, ms, text)` with `collect::<Result<Vec<_>, _>>()?`.", "Shift: `ms.checked_add_signed(by)` is None when the result would be negative. Keep the line number from `input.lines().enumerate()` before you skip blank lines."]
+
+[why]
+q = "Why does `run` return `(i32, String)` instead of printing and calling `std::process::exit`?"
+options = ["Style only", "So tests can check the exit code and output; `main` becomes three lines that print and exit", "exit is unsafe", "Strings are faster"]
+answer = 1
+explain = "Keep the side effects at the edge. The logic stays a plain function you can test with any input."

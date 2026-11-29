@@ -1,0 +1,87 @@
+id = "3.3"
+title = "Files, BufRead and paths"
+phase = 3
+week = 10
+prereqs = ["3.2"]
+try_reveal = "`read_to_string` returns `io::Result<String>`: the file may be missing or unreadable, so there's no String to call `lines` on yet (E0599). Handle the error first: `let text = fs::read_to_string(\"cues.srt\")?;` in a `main` that returns `io::Result<()>`, or a `match`."
+
+[learn_check]
+q = "Why write `fn count<R: BufRead>(reader: R)` instead of `fn count(path: &Path)`?"
+options = ["It's faster", "Tests can pass an in-memory `Cursor`, and callers can pass a file, stdin or a network stream", "Paths aren't allowed in functions", "BufRead reads the whole file at once"]
+answer = 1
+explain = "Take the most general input you need. The function stops caring where the bytes come from."
+
+[[review]]
+q = "How do you read a file line by line without loading it all?"
+options = ["`fs::read_to_string(p)?.lines()`", "`BufReader::new(File::open(p)?).lines()`, each item an `io::Result<String>`", "`File::open(p)?.lines()`", "`fs::lines(p)`"]
+answer = 1
+
+[[review]]
+q = "`Path::new(\"film/a.srt\").with_extension(\"vtt\")` gives?"
+options = ["`film/a.srt.vtt`", "`film/a.vtt`", "`a.vtt`", "An error"]
+answer = 1
+
+[[review]]
+q = "Treat a missing file as \"empty\", but report other errors. How?"
+options = ["`.unwrap_or_default()` on everything", "Match the error: `Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(empty)`, `Err(e) => Err(e)`", "Check `path.exists()` and ignore errors", "Use `catch_unwind`"]
+answer = 1
+
+[[review]]
+q = "`OpenOptions::new().append(true).open(p)` on a file that doesn't exist?"
+options = ["Creates it", "Fails with NotFound: add `.create(true)`", "Panics", "Returns an empty file"]
+answer = 1
+
+[[review]]
+q = "What does `BufWriter` add when writing many small lines?"
+options = ["Nothing", "It collects writes in memory and sends them in big chunks; call `flush()` (or let it drop) at the end", "Compression", "Line numbers"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0599]: no method named `lines` found for enum `Result` in `fs::read_to_string(path).lines()`, in a function returning `io::Result<usize>`. Fix?"
+options = ["`.unwrap().lines()` is the right fix", "`fs::read_to_string(path)?.lines()`: pass the error up with `?`", "`.lines().unwrap()`", "`fs::read(path).lines()`"]
+answer = 1
+
+[[prove_questions]]
+q = "`read_dir` gives entries in what order?"
+options = ["Alphabetical", "Whatever the file system returns; sort the paths yourself if order matters", "By date", "By size"]
+answer = 1
+
+[[prove_questions]]
+q = "`path.extension()` returns?"
+options = ["`&str`", "`Option<&OsStr>`: None for no extension, and not necessarily UTF-8; use `.and_then(|e| e.to_str())` to compare with \"srt\"", "`String`", "`Result<&str>`"]
+answer = 1
+
+[[prove_questions]]
+q = "A function writes a report. Which signature is easiest to test?"
+options = ["`fn report(path: &Path)`", "`fn report(out: &mut impl Write) -> io::Result<()>`: tests pass a `Vec<u8>`", "`fn report() -> !`", "`fn report(file: File)`"]
+answer = 1
+
+[[prove_questions]]
+q = "You want the error to say which file failed. What's a good error type?"
+options = ["`io::Error` alone", "A struct or enum holding the `PathBuf` and the `io::Error` (`source`), whose Display shows both", "A String with only the error", "`Box<dyn Any>`"]
+answer = 1
+
+[[prove_questions]]
+q = "Merge two huge sorted files into one. Which approach keeps memory small?"
+options = ["Read both with `read_to_string`, then sort", "Read both line by line with `BufReader::lines()` and write the smaller current line each step through a `BufWriter`", "Load one into a HashMap", "Use `fs::copy` twice"]
+answer = 1
+
+[[cards]]
+front = "Read a whole file?"
+back = "`fs::read_to_string(path)?` gives `String`; `fs::read(path)?` gives `Vec<u8>`."
+
+[[cards]]
+front = "Line by line?"
+back = "`for line in BufReader::new(File::open(path)?).lines() { let line = line?; ... }`"
+
+[[cards]]
+front = "Write a file?"
+back = "`fs::write(path, text)?`, or `let mut w = BufWriter::new(File::create(path)?); writeln!(w, \"...\")?;`"
+
+[[cards]]
+front = "Paths?"
+back = "`dir.join(\"a.srt\")`, `p.extension()`, `p.file_stem()`, `p.with_extension(\"vtt\")`, `p.display()` for printing."
+
+[[cards]]
+front = "Missing file is fine?"
+back = "`match fs::read_to_string(p) { Err(e) if e.kind() == ErrorKind::NotFound => ..., r => r? }`"

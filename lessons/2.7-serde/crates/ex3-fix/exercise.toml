@@ -1,0 +1,11 @@
+id = "2.7-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Two bugs, one after the other. First the crate doesn't compile. Then the tests fail on real data with `unknown variant`. Fix both without changing the JSON."
+hints = ["E0277 \"the trait bound `Cue: Deserialize<'de>` is not satisfied\": `Track` derives Deserialize, so every field's type must too. Add `Deserialize` to `Cue`'s derive (and `Kind`'s).", "`unknown variant \"song\", expected `Dialogue` or `Song``: serde matches variant names exactly. Put `#[serde(rename_all = \"lowercase\")]` on `Kind`."]
+
+[why]
+q = "Why did the derive on `Track` fail when `Track` itself was fine?"
+options = ["Track had the wrong name", "A derived Deserialize calls Deserialize for each field's type; `Vec<Cue>` needs `Cue: Deserialize`", "Vec can't be deserialized", "Derives must be sorted"]
+answer = 1
+explain = "Derives build on each other: the code serde writes for Track asks Cue to read itself."

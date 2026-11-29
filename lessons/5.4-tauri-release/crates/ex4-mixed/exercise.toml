@@ -1,0 +1,12 @@
+id = "5.4-ex4"
+kind = "mixed"
+minutes = 15
+task = "Write `check`: read an updater manifest with serde (2.7) and decide what the app should do for its installed version and platform. Bad input is a `CheckError`, never a panic."
+interleaves = "2.7"
+hints = ["serde (2.7): `serde_json::from_str::<Manifest>(json).map_err(|e| CheckError::BadManifest(e.to_string()))?`.", "Parse both versions with a helper returning `Result<(u64, u64, u64), CheckError>`; not newer gives `UpToDate`.", "A usable download has a non-empty signature and a URL starting with `https://`; otherwise `NotForThisPlatform`."]
+
+[why]
+q = "Why refuse a download whose URL isn't https, even with a signature?"
+options = ["Signatures are optional", "Defense in depth: the signature protects the bundle, https protects privacy and the download itself from tampering or blocking", "Tauri can't download http", "Style"]
+answer = 1
+explain = "Two independent checks: if one is misconfigured, the other still holds."

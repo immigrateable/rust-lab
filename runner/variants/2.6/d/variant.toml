@@ -1,0 +1,3 @@
+task = "Write a tiny message channel: any number of `Sender` clones push into one `Inbox`, and `take` empties it. Senders send through `&self`."
+banned = ["&mut self", "Mutex", "static"]
+required = ["RefCell"]

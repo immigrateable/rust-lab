@@ -1,0 +1,87 @@
+id = "3.5"
+title = "Async with tokio"
+phase = 3
+week = 11
+prereqs = ["3.4"]
+try_reveal = "Calling an `async fn` doesn't run it: it returns a Future, and you can't add 1 to a Future (E0369, with a hint to await). Await it: `cue_count(\"film.srt\").await`. That needs an async caller, so `main` becomes `#[tokio::main] async fn main()`, and tokio runs the futures."
+
+[learn_check]
+q = "`let a = load(\"x\"); let b = load(\"y\");` with no `.await` yet. What has run?"
+options = ["Both loads, in parallel", "Nothing: futures are lazy and only make progress when awaited (or spawned)", "Only the first", "Both, one after the other"]
+answer = 1
+explain = "Unlike a JavaScript Promise, a Rust future does nothing until it's polled. `.await`, `join!`, or `tokio::spawn` drive it."
+
+[[review]]
+q = "How do you run two futures at the same time and wait for both?"
+options = ["`a.await; b.await;`", "`let (x, y) = tokio::join!(a, b);`", "`a.then(b)`", "`spawn` and forget"]
+answer = 1
+
+[[review]]
+q = "Why not call `std::thread::sleep` inside an async fn?"
+options = ["It doesn't compile", "It blocks the whole worker thread, so other tasks on it stop too; use `tokio::time::sleep(..).await`", "It sleeps twice as long", "It's fine"]
+answer = 1
+
+[[review]]
+q = "What does `tokio::time::timeout(d, fut).await` return?"
+options = ["The future's output", "`Result<Output, Elapsed>`: Err if `fut` didn't finish within `d`", "`Option<Output>`", "Nothing"]
+answer = 1
+
+[[review]]
+q = "`tokio::select!` with two branches. What happens to the slower one?"
+options = ["It keeps running", "It's dropped (cancelled) as soon as one branch completes", "select! waits for both", "It panics"]
+answer = 1
+
+[[review]]
+q = "Why does `tokio::spawn(async move { ... })` need `move` and owned data?"
+options = ["Style", "A spawned task can outlive the caller, so it may not borrow the caller's locals (it must be `'static`)", "move makes it faster", "spawn requires Copy types"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0277]: the `?` operator can only be applied to values that implement `Try`, on `let x = load(a)?;` in an async fn. Fix?"
+options = ["Remove `?`", "`let x = load(a).await?;`: await the future first, then `?` its Result", "`load(a)?.await`", "Make load not async"]
+answer = 1
+
+[[prove_questions]]
+q = "Three loads of 100 ms each take 300 ms. They don't depend on each other. Fix?"
+options = ["Spawn threads", "`tokio::try_join!(load(a), load(b), load(c))?`: run them concurrently, about 100 ms total", "Lower the delay", "Use `select!`"]
+answer = 1
+
+[[prove_questions]]
+q = "Collect results from spawned tasks as each one finishes, whatever the order. Which tool?"
+options = ["A Vec of JoinHandles awaited in order", "`JoinSet`: `set.spawn(...)`, then `while let Some(r) = set.join_next().await`", "`join!` with all of them", "`select!` in a loop over handles"]
+answer = 1
+
+[[prove_questions]]
+q = "At most 3 downloads may run at once out of 50. Which tool?"
+options = ["`tokio::sync::Semaphore` with 3 permits; each task holds a permit while it works", "A Mutex", "Sleep between spawns", "`join!` in groups by hand only"]
+answer = 0
+
+[[prove_questions]]
+q = "In tests with `#[tokio::test(start_paused = true)]`, what does `sleep(Duration::from_secs(60)).await` cost?"
+options = ["60 real seconds", "Almost nothing: the paused clock jumps forward when every task is waiting", "It panics", "It never returns"]
+answer = 1
+
+[[prove_questions]]
+q = "Receive from an mpsc channel, but give up 2 seconds from now overall. Which is right?"
+options = ["`rx.recv().await` with a sleep before", "`while let Ok(Some(m)) = timeout_at(deadline, rx.recv()).await { ... }` with one fixed `deadline`", "`timeout(2s, rx.recv())` per message", "`try_recv` in a busy loop"]
+answer = 1
+
+[[cards]]
+front = "Await vs call?"
+back = "`f()` makes a future; `f().await` runs it. Futures do nothing until awaited or spawned."
+
+[[cards]]
+front = "Async main and tests?"
+back = "`#[tokio::main] async fn main()`, `#[tokio::test] async fn t()`; `start_paused = true` for instant sleeps."
+
+[[cards]]
+front = "Concurrency?"
+back = "`tokio::join!(a, b)`, `tokio::try_join!` for Results, `tokio::spawn` for background tasks, `JoinSet` for many."
+
+[[cards]]
+front = "Time limits?"
+back = "`tokio::time::timeout(d, fut).await` gives `Result<T, Elapsed>`; `select!` races futures."
+
+[[cards]]
+front = "Limit concurrency?"
+back = "`let sem = Arc::new(Semaphore::new(3)); let _p = sem.acquire().await.unwrap();` inside each task."

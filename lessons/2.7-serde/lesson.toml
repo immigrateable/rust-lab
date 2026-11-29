@@ -1,0 +1,91 @@
+id = "2.7"
+title = "serde and JSON"
+phase = 2
+week = 8
+prereqs = ["2.6", "1.5"]
+try_reveal = "`serde_json::to_string` needs a type that implements `Serialize`, and `Cue` doesn't (E0277). Derive it: `#[derive(Serialize)]` on `Cue`. serde writes the code that walks each field for you."
+
+[learn_check]
+q = "A JSON object has `\"startMs\": 1000`, the Rust field is `start_ms`. What makes them match?"
+options = ["Nothing, serde ignores case", "`#[serde(rename_all = \"camelCase\")]` on the struct", "Name the field `startMs` and allow the warning", "`serde_json::camel`"]
+answer = 1
+explain = "`rename_all` maps every Rust field name to the JSON style; `#[serde(rename = \"...\")]` does one field."
+
+[[review]]
+q = "What does `serde_json::from_str::<Cue>(text)` return?"
+options = ["A Cue, panicking on bad input", "`Result<Cue, serde_json::Error>`: bad JSON or a wrong shape is an Err, never a panic", "`Option<Cue>`", "A `serde_json::Value`"]
+answer = 1
+
+[[review]]
+q = "A field may be missing from the JSON. Which attribute fills it with its type's default?"
+options = ["`#[serde(skip)]`", "`#[serde(default)]`", "`#[serde(optional)]`", "`#[serde(rename)]`"]
+answer = 1
+
+[[review]]
+q = "You want `speaker` left out of the JSON when it's None. Which attribute?"
+options = ["`#[serde(default)]`", "`#[serde(skip_serializing_if = \"Option::is_none\")]`", "`#[serde(skip)]`", "`#[serde(flatten)]`"]
+answer = 1
+
+[[review]]
+q = "JSON objects carry `\"type\": \"cue\"` or `\"type\": \"pause\"`. How does a Rust enum read them?"
+options = ["It can't", "`#[serde(tag = \"type\", rename_all = \"lowercase\")]` on the enum", "One struct per type and a match on strings", "`serde_json::Value` only"]
+answer = 1
+
+[[review]]
+q = "When do you reach for `serde_json::Value`?"
+options = ["Always, it's faster", "When the shape isn't known ahead of time; otherwise a derived struct gives you types and checks", "Never", "For numbers only"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0277]: the trait bound `Cue: Deserialize<'_>` is not satisfied, on `#[derive(Deserialize)] struct Track { cues: Vec<Cue> }`. Fix?"
+options = ["Remove the derive from Track", "Add `#[derive(Deserialize)]` to `Cue` too: every field's type must implement it", "Use `Vec<String>`", "Add `use serde::*;`"]
+answer = 1
+
+[[prove_questions]]
+q = "Deserializing `{\"kind\": \"song\"}` into `enum Kind { Dialogue, Song }` fails with `unknown variant song, expected Dialogue or Song`. Fix?"
+options = ["Rename the variants to lowercase", "`#[serde(rename_all = \"lowercase\")]` on the enum", "Use `#[serde(default)]`", "Parse with `to_lowercase` first"]
+answer = 1
+
+[[prove_questions]]
+q = "What does this print?"
+code = """
+#[derive(Serialize)]
+struct Cue { #[serde(rename = \"t\")] text: String, #[serde(skip)] cache: u32 }
+println!(\"{}\", serde_json::to_string(&Cue { text: \"hi\".into(), cache: 7 }).unwrap());"""
+options = ["`{\"text\":\"hi\",\"cache\":7}`", "`{\"t\":\"hi\"}`", "`{\"t\":\"hi\",\"cache\":7}`", "It doesn't compile"]
+answer = 1
+
+[[prove_questions]]
+q = "`fn load(s: &str) -> Result<Track, LoadError>`, and `LoadError` has a `Json(serde_json::Error)` variant. What lets `serde_json::from_str(s)?` compile inside it?"
+options = ["Nothing more", "`impl From<serde_json::Error> for LoadError` (or thiserror's `#[from]`)", "`.unwrap()` instead of `?`", "Returning `Box<dyn Error>` is required"]
+answer = 1
+
+[[prove_questions]]
+q = "Times are stored as `\"00:01:02,500\"` but the field is `start_ms: u64`. Which attribute plugs in your own conversion?"
+options = ["`#[serde(rename = \"time\")]`", "`#[serde(with = \"srt_time\")]`, pointing at a module with `serialize` and `deserialize` functions", "`#[serde(default)]`", "`#[serde(flatten)]`"]
+answer = 1
+
+[[prove_questions]]
+q = "`{\"text\": \"hi\", \"extra\": 1}` into `struct Cue { text: String }`. What happens by default?"
+options = ["An error about `extra`", "It works: unknown fields are ignored unless you add `#[serde(deny_unknown_fields)]`", "`extra` goes into text", "A panic"]
+answer = 1
+
+[[cards]]
+front = "Read and write JSON for a struct?"
+back = "`#[derive(Serialize, Deserialize)]`, then `serde_json::to_string(&x)?` and `serde_json::from_str::<T>(s)?`."
+
+[[cards]]
+front = "Rust snake_case, JSON camelCase?"
+back = "`#[serde(rename_all = \"camelCase\")]` on the struct."
+
+[[cards]]
+front = "Missing field, optional field?"
+back = "`#[serde(default)]` fills a missing field; `Option<T>` plus `skip_serializing_if = \"Option::is_none\"` leaves None out."
+
+[[cards]]
+front = "JSON with a \"type\" field?"
+back = "`#[serde(tag = \"type\", rename_all = \"lowercase\")] enum Event { Cue { text: String }, Pause { ms: u64 } }`"
+
+[[cards]]
+front = "Unknown shape?"
+back = "`serde_json::Value`: `v[\"key\"]`, `v.as_str()`, `v.as_array()`, match on `Value::Object(map)`."

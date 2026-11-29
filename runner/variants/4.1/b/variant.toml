@@ -1,0 +1,6 @@
+task = "Export `Style` as a JS class with a constructor and a `fontSize` property JS can read and set; sizes outside 8 to 72 are clamped."
+targets = ["wasm32-unknown-unknown"]
+required = ["constructor", "getter", "setter"]
+
+[dependencies]
+wasm-bindgen = "=0.2.130"

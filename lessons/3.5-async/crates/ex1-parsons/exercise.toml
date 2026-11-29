@@ -1,0 +1,11 @@
+id = "3.5-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines into `total`: spawn one task per name on a `JoinSet` so all fetches run at the same time, then add up the results as they finish."
+hints = ["Create the set, spawn in the loop, and only after the loop wait with `join_next`.", "`set.spawn(async move { ... })`: the task owns its `name`, because it may outlive the loop."]
+
+[why]
+q = "Why is `async move` needed in `set.spawn(async move { fetch_len(&name, 100).await })`?"
+options = ["Async blocks can't borrow", "A spawned task must own what it uses (`'static`); `move` puts this loop's `name` inside the task", "To run it on another thread only", "It makes it faster"]
+answer = 1
+explain = "The runtime may run the task after the loop moved on. Owning `name` keeps it alive as long as the task."

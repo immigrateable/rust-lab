@@ -1,0 +1,11 @@
+id = "5.3-ex2"
+kind = "fill-the-gap"
+minutes = 8
+task = "Fill in the three `___`: the plugin manages its state when it starts, the builder is finished into a plugin, and the app registers it."
+hints = ["Inside the plugin's setup: `app.manage(Loads::default())`.", "A plugin Builder ends with `.build()`.", "Apps add plugins with `.plugin(init())`."]
+
+[why]
+q = "JS would call this command as `invoke('plugin:subs|count')`. Why the prefix?"
+options = ["Style", "Plugin commands live in the plugin's namespace, so two plugins (and the app) can each have a `count` without clashing; permissions name them the same way", "It's faster", "Tauri 1 habit"]
+answer = 1
+explain = "The prefix keeps plugins independent and lets capabilities grant them one by one."

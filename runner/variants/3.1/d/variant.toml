@@ -1,0 +1,8 @@
+task = "Three features: `json`, `stats` and `full`. `full` must count as both others. Write `enabled`, which lists the abilities this build has, using cfg conditions only."
+test_features = ["json", "stats", "full"]
+banned = ["env!", "option_env!"]
+
+[features]
+json = []
+stats = []
+full = []

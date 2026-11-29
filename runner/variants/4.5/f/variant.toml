@@ -1,0 +1,5 @@
+task = "Write `at`: the index of the cue showing at `ms` in cues sorted by start, with a binary search. No allocation, and it must stay fast on 100,000 cues."
+targets = ["wasm32-unknown-unknown"]
+
+[dependencies]
+wasm-bindgen = "=0.2.130"

@@ -1,0 +1,87 @@
+id = "4.3"
+title = "web-sys and the DOM"
+phase = 4
+week = 14
+prereqs = ["4.2"]
+try_reveal = "web-sys has a Cargo feature per browser API, and only enabled ones exist. `Window::document` needs the `Document` feature (no method `document` found). Add it to Cargo.toml: `web-sys = { version = \"0.3\", features = [\"Window\", \"Document\"] }`."
+
+[learn_check]
+q = "Why keep \"what to show\" (pure Rust) apart from \"put it in the page\" (web-sys)?"
+options = ["web-sys is slow", "The pure part runs and tests natively; DOM code only runs in a browser, so keep it a thin layer", "It's required by wasm-bindgen", "Style only"]
+answer = 1
+explain = "Test the logic with cargo test; the DOM layer is small enough to check by building it and trying it in the page."
+
+[[review]]
+q = "`web_sys::window()` returns?"
+options = ["Window", "`Option<Window>`: None where there is no window (a worker, Node)", "Result", "JsValue"]
+answer = 1
+
+[[review]]
+q = "`doc.query_selector(\"video\")?` gives an `Option<Element>`. How do you get an `HtmlVideoElement`?"
+options = ["`as HtmlVideoElement`", "`el.dyn_into::<HtmlVideoElement>()` (needs `use wasm_bindgen::JsCast`), Err if it isn't one", "`HtmlVideoElement::from(el)` always", "You can't"]
+answer = 1
+
+[[review]]
+q = "How do you pass a Rust closure as an event listener?"
+options = ["Pass the closure directly", "`Closure::<dyn FnMut()>::new(move || ...)`, then `add_event_listener_with_callback(\"timeupdate\", c.as_ref().unchecked_ref())`, and keep the Closure alive (store it or `forget()`)", "A function pointer", "`js_sys::Function::new`"]
+answer = 1
+
+[[review]]
+q = "What happens if the `Closure` is dropped while the listener is still registered?"
+options = ["Nothing", "JS calls freed memory: wasm-bindgen throws 'closure invoked after being dropped'", "It's re-created", "The listener is removed"]
+answer = 1
+
+[[review]]
+q = "Why do many web-sys methods return `Result<T, JsValue>`?"
+options = ["Style", "The browser API can throw (bad selector, wrong node), and the JS exception arrives as Err", "Rust requires it", "For async"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0599]: no method named `style` found for `HtmlElement`. The code is right. Fix?"
+options = ["Import `Style`", "Enable the `CssStyleDeclaration` web-sys feature in Cargo.toml", "Use `set_attribute(\"style\", ..)` only", "Upgrade Rust"]
+answer = 1
+
+[[prove_questions]]
+q = "`let pct = line * 100 / lines;` with u32 values gives 0 for most lines. Why?"
+options = ["Overflow", "Integer division truncates before you expect; compute in f64 (or multiply first, which this does, so check the order and types)", "u32 can't hold 100", "Division by zero"]
+answer = 1
+
+[[prove_questions]]
+q = "An overlay must update on every `timeupdate` and remember the last text shown. Where does that state live?"
+options = ["A global `static mut`", "In an `Rc<RefCell<Overlay>>` cloned into the listener closure", "In the DOM only", "In a thread"]
+answer = 1
+
+[[prove_questions]]
+q = "`Closure::new(...)` then `closure.forget()`. What's the trade-off?"
+options = ["None", "The closure lives forever (a small leak) so the listener stays valid; fine for page-lifetime listeners, not for many short-lived ones", "forget removes the listener", "It runs once"]
+answer = 1
+
+[[prove_questions]]
+q = "Which crate gives you `window`, `document` and DOM types?"
+options = ["js-sys", "web-sys", "wasm-bindgen only", "serde"]
+answer = 1
+
+[[prove_questions]]
+q = "How is DOM code checked in this course?"
+options = ["Headless browser tests for every exercise", "By building it for wasm32 (types and features must line up); the logic it uses is tested natively", "Not at all", "By eye"]
+answer = 1
+
+[[cards]]
+front = "Get the document?"
+back = "`let doc = web_sys::window().ok_or(\"no window\")?.document().ok_or(\"no document\")?;` (features Window, Document)."
+
+[[cards]]
+front = "Make an element?"
+back = "`let el = doc.create_element(\"div\")?; el.set_text_content(Some(\"Hi\")); parent.append_child(&el)?;`"
+
+[[cards]]
+front = "Downcast an element?"
+back = "`el.dyn_into::<HtmlVideoElement>()` with `use wasm_bindgen::JsCast;`."
+
+[[cards]]
+front = "Event listener?"
+back = "`let c = Closure::<dyn FnMut()>::new(move || ...); el.add_event_listener_with_callback(\"click\", c.as_ref().unchecked_ref())?; c.forget();`"
+
+[[cards]]
+front = "Missing web-sys method?"
+back = "Enable its type's feature in Cargo.toml: `features = [\"HtmlElement\", \"CssStyleDeclaration\", ...]`."

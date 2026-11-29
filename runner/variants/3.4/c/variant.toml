@@ -1,0 +1,2 @@
+task = "Write `Counter`: a cheap-to-clone handle that many threads can `incr` at the same time without losing counts."
+banned = ["unsafe", "static mut", "Rc<", "Cell"]

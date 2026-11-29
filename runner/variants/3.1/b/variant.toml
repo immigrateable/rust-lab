@@ -1,0 +1,9 @@
+task = "Write `to_lines` for every build, and `to_json`, which exists only with the `json` feature and uses the optional serde_json dependency."
+required = ["serde_json"]
+test_features = ["json"]
+
+[dependencies]
+serde_json = '{ version = "1", optional = true }'
+
+[features]
+json = ["dep:serde_json"]

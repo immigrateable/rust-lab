@@ -1,0 +1,87 @@
+id = "4.4"
+title = "Testing with wasm-bindgen-test"
+phase = 4
+week = 14
+prereqs = ["4.3"]
+try_reveal = "`#[wasm_bindgen_test]` is an attribute from the `wasm-bindgen-test` crate, so it needs a `use wasm_bindgen_test::wasm_bindgen_test;` (or the full path) like any other item. Tests marked with it run with `cargo test --target wasm32-unknown-unknown`, inside a JS engine where JsValue works."
+
+[learn_check]
+q = "A test calls a function that takes a `JsValue`. Where can it run?"
+options = ["Natively with cargo test", "Only in wasm: `#[wasm_bindgen_test]`, run by wasm-bindgen-test-runner in Node or a browser", "Anywhere", "Nowhere"]
+answer = 1
+explain = "JsValue needs a JS engine. Pure Rust functions can be tested both natively and in wasm."
+
+[[review]]
+q = "How do you make one test run natively and in wasm?"
+options = ["Write it twice", "`#[cfg_attr(not(target_arch = \"wasm32\"), test)]` and `#[cfg_attr(target_arch = \"wasm32\", wasm_bindgen_test)]` on the same fn", "`#[test(wasm)]`", "It's automatic"]
+answer = 1
+
+[[review]]
+q = "Why does `assert_eq!(js_a, js_b)` fail for two equal-looking JS objects?"
+options = ["A bug", "JsValue equality is JS `===`: two different objects are never equal; compare `JSON.stringify` output or fields", "Objects can't be compared", "assert_eq is native only"]
+answer = 1
+
+[[review]]
+q = "What runs wasm tests by default?"
+options = ["Chrome", "Node, through wasm-bindgen-test-runner; `wasm_bindgen_test_configure!(run_in_browser)` switches to a headless browser", "Firefox", "cargo itself"]
+answer = 1
+
+[[review]]
+q = "What does a mutation score measure?"
+options = ["Speed", "How many deliberately injected bugs your tests catch: a test suite that misses them proves little", "Code size", "Coverage of lines only"]
+answer = 1
+
+[[review]]
+q = "Where can unit tests of a wasm library live?"
+options = ["Only in tests/", "In `#[cfg(test)] mod tests` inside src, or in tests/; both run on either target", "Only in src", "In JS files"]
+answer = 1
+
+[[prove_questions]]
+q = "A wasm test file fails to compile only for wasm32: cannot find attribute `wasm_bindgen_test`. Fix?"
+options = ["Remove the attribute", "`use wasm_bindgen_test::wasm_bindgen_test;` (and the `wasm-bindgen-test` dev-dependency)", "Add `#[test]` too", "Install Chrome"]
+answer = 1
+
+[[prove_questions]]
+q = "`assert_eq!(to_value(&cue).unwrap(), js(r#\"{\"text\":\"Hi\"}\"#))` fails though both are `{text: \"Hi\"}`. Fix?"
+options = ["Use `assert!`", "Compare `JSON.stringify` of both, or read the field with Reflect", "Clone both", "Use `==` instead"]
+answer = 1
+
+[[prove_questions]]
+q = "Your tests pass, but cargo-mutants reports 6 of 10 mutants survived. What does that tell you?"
+options = ["Everything's fine", "The tests don't check results closely enough: boundaries, error cases or exact values are missing", "The code is wrong", "Mutants are flaky"]
+answer = 1
+
+[[prove_questions]]
+q = "Which functions are worth testing natively too?"
+options = ["None", "Pure ones (no JsValue, no DOM): native tests are faster and work with mutation testing", "Only DOM ones", "Only async ones"]
+answer = 1
+
+[[prove_questions]]
+q = "A surviving mutant replaced `<` with `<=` in `if end < start`. Which test kills it?"
+options = ["Any test", "One where end equals start, checking the exact result", "A bigger input", "A wasm test"]
+answer = 1
+
+[[prove_questions]]
+q = "How do you read a thrown Error's message in a wasm test?"
+options = ["You can't", "`js_sys::Error::from(err_value).message()`", "`err.to_string()` on JsValue", "Parse the console"]
+answer = 1
+
+[[cards]]
+front = "wasm test?"
+back = "`#[wasm_bindgen_test] fn t() { ... }`, run with `cargo test --target wasm32-unknown-unknown`."
+
+[[cards]]
+front = "Same test on both targets?"
+back = "`#[cfg_attr(not(target_arch = \"wasm32\"), test)]` + `#[cfg_attr(target_arch = \"wasm32\", wasm_bindgen_test::wasm_bindgen_test)]`"
+
+[[cards]]
+front = "Compare JS objects in tests?"
+back = "`String::from(js_sys::JSON::stringify(&v).unwrap())`, then compare strings."
+
+[[cards]]
+front = "Browser instead of Node?"
+back = "`wasm_bindgen_test::wasm_bindgen_test_configure!(run_in_browser);` plus a WebDriver."
+
+[[cards]]
+front = "Do my tests catch bugs?"
+back = "`cargo mutants` injects bugs and reports the survivors; add tests for each boundary they show."

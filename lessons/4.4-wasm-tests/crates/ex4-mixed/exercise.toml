@@ -1,0 +1,16 @@
+id = "4.4-ex4"
+kind = "mixed"
+minutes = 15
+task = "The code is right but untested. Write tests that run on both targets and catch at least 70% of the bugs cargo-mutants injects into `overlaps` and `overlapping`."
+targets = ["wasm32-unknown-unknown"]
+wasm_tests = true
+interleaves = "1.7"
+mutants_min = 70
+required = ["wasm_bindgen_test::wasm_bindgen_test"]
+hints = ["Testing (1.7): think in boundaries. Two cues that touch exactly (`end == start`) must not overlap; one millisecond more must.", "Each test needs both attributes: `#[cfg_attr(not(target_arch = \"wasm32\"), test)]` and `#[cfg_attr(target_arch = \"wasm32\", wasm_bindgen_test::wasm_bindgen_test)]`.", "For `overlapping`, check exact index lists: none, one in the middle, several, and an empty or single-cue input."]
+
+[why]
+q = "A mutant turned `a.0 < b.1` into `a.0 <= b.1` and your tests didn't notice. What test is missing?"
+options = ["A larger input", "Two cues where one starts exactly when the other ends, expecting false", "A wasm-only test", "A test with zero cues"]
+answer = 1
+explain = "Survivors point straight at untested boundaries."

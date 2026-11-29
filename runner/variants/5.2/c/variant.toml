@@ -1,0 +1,7 @@
+task = "Manage two separate states, `Settings` (a font size, default 24) and `Stats` (how many times settings were read), and write `get_font` and `set_font`."
+testkit_features = ["tauri"]
+
+[dependencies]
+tauri = "2"
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

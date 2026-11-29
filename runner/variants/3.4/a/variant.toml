@@ -1,0 +1,2 @@
+task = "Write `par_map`: apply `f` to every item on up to `threads` threads and return the results in the input order."
+required = ["thread::"]

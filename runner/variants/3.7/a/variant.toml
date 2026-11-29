@@ -1,0 +1,5 @@
+task = "Write `parse_offset`: parse a signed millisecond offset. On success log at debug with a `value` field; on failure log a warning with an `input` field (Display form) and return None."
+
+[dependencies]
+tracing = "0.1"
+tracing-subscriber = "0.3"

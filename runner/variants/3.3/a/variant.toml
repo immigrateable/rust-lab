@@ -1,0 +1,2 @@
+task = "Write `last_lines`: the last `n` lines of a reader, oldest first, keeping at most `n` lines in memory at any time."
+banned = ["read_to_string", "read_to_end", "collect::<Vec<String>>()", ".rev()"]

@@ -1,0 +1,87 @@
+id = "3.7"
+title = "Logging with tracing"
+phase = 3
+week = 12
+prereqs = ["3.6"]
+try_reveal = "A program has one global subscriber, and `init()` sets it; the second call panics because one is already set. Set up the subscriber once, at the top of `main`. Libraries never set one: they only emit events with `info!`, `warn!` and friends."
+
+[learn_check]
+q = "Who should call `tracing_subscriber::fmt().init()`?"
+options = ["Every module that logs", "Only the program's `main` (or a test): libraries emit events, the application decides where they go", "subcore, so the CLI gets logs", "Nobody"]
+answer = 1
+explain = "Emitting is cheap and harmless anywhere. Choosing output, format and level is the application's job, once."
+
+[[review]]
+q = "`info!(file = %path.display(), cues, \"converted\")`. What does `%` mean?"
+options = ["Percent", "Record this field with its Display form", "Debug form", "Skip it"]
+answer = 1
+
+[[review]]
+q = "What does `#[instrument]` on a function do?"
+options = ["Times it", "Opens a span named after the function, with its arguments as fields, around every call; events inside are tagged with it", "Logs only errors", "Makes it async"]
+answer = 1
+
+[[review]]
+q = "An argument doesn't implement Debug and `#[instrument]` fails to compile. Fix?"
+options = ["Implement Display", "`#[instrument(skip(track), fields(lang = %track.lang))]`: leave it out, record what you need", "Remove the function", "Use println!"]
+answer = 1
+
+[[review]]
+q = "How do you choose which levels show at run time?"
+options = ["Recompile", "An env filter: `RUST_LOG=subtool=debug` with `tracing_subscriber::EnvFilter`", "Edit each macro", "Only `with_max_level`"]
+answer = 1
+
+[[review]]
+q = "Why fields (`cues = n`) instead of `format!` inside the message?"
+options = ["Shorter", "Fields stay structured: a JSON log or a filter can use them, and the message stays constant to search for", "Faster always", "Messages can't hold numbers"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0277]: `Track` doesn't implement `Debug`, pointing at `#[instrument]` on `fn import(track: &Track)`. Fix without deriving Debug?"
+options = ["`#[instrument(skip(track))]`, plus `fields(...)` for what matters", "`#[instrument(debug = false)]`", "Use a span! by hand only", "Make track a String"]
+answer = 0
+
+[[prove_questions]]
+q = "A cue gets skipped because it's broken. The program keeps going. Which level?"
+options = ["error", "warn: something's wrong but handled", "trace", "info"]
+answer = 1
+
+[[prove_questions]]
+q = "How do you add a field to the current span after computing it?"
+options = ["Open a new span", "Declare it `fields(result = tracing::field::Empty)` and later `Span::current().record(\"result\", n)`", "Log an event only", "Not possible"]
+answer = 1
+
+[[prove_questions]]
+q = "Logging an error with its cause, so it stays structured:"
+options = ["`error!(\"failed: {}\", e)`", "`error!(error = %e, file = %path.display(), \"read failed\")`", "`println!(\"{e}\")`", "`panic!(e)`"]
+answer = 1
+
+[[prove_questions]]
+q = "How do tests check what was logged without a global subscriber?"
+options = ["They can't", "`tracing::subscriber::with_default(sub, || code())` with a subscriber writing into a buffer, for that closure only", "Read stdout", "Set RUST_LOG"]
+answer = 1
+
+[[prove_questions]]
+q = "You want to count events per level yourself. What do you implement?"
+options = ["A Display impl", "A `tracing_subscriber::Layer` with `on_event`, added to `registry().with(layer)`", "A new macro", "A span"]
+answer = 1
+
+[[cards]]
+front = "Emit an event?"
+back = "`info!(cues = n, file = %path.display(), \"converted\");` levels: trace, debug, info, warn, error."
+
+[[cards]]
+front = "Field forms?"
+back = "`x` (as recorded value), `%x` (Display), `?x` (Debug), `name = expr`."
+
+[[cards]]
+front = "Span per call?"
+back = "`#[instrument(skip(big_arg), fields(len = big_arg.len()))] fn f(...)`"
+
+[[cards]]
+front = "Set up output?"
+back = "In main only: `tracing_subscriber::fmt().with_env_filter(EnvFilter::from_default_env()).init();`"
+
+[[cards]]
+front = "Logs in tests?"
+back = "`tracing::subscriber::with_default(subscriber, || code())` with a writer into a buffer."

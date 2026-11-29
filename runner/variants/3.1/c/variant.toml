@@ -1,0 +1,6 @@
+task = "Give `Line` a `words` field that exists only with the `stats` feature, and write `Line::new`, which fills it in when it exists."
+required = ["cfg(feature = \"stats\")"]
+test_features = ["stats"]
+
+[features]
+stats = []

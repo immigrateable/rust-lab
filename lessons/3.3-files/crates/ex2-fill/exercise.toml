@@ -1,0 +1,11 @@
+id = "3.3-ex2"
+kind = "fill-the-gap"
+minutes = 8
+task = "Fill in the three `___`: the output path keeps the folder and name and changes the extension, and the file list is the `.srt` and `.vtt` files directly in the folder, sorted."
+hints = ["`Path` has a method that swaps the extension: `input.with_extension(ext)`.", "A `DirEntry` gives its full path with `.path()`.", "`read_dir` has no order; `out.sort()` sorts the `PathBuf`s."]
+
+[why]
+q = "Why compare `path.extension().and_then(|e| e.to_str())` with `Some(\"srt\")` instead of `path.to_str().unwrap().ends_with(\".srt\")`?"
+options = ["Same thing", "`extension` understands paths (`a.srt/` folders, `.srt` hidden files), and `to_str().unwrap()` panics on non-UTF-8 names", "ends_with is slower", "extension is shorter"]
+answer = 1
+explain = "File names are OS strings, not always UTF-8. Path methods handle the edge cases string tricks miss."

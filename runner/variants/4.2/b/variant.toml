@@ -1,0 +1,10 @@
+task = "Write `describe`: return a plain JS object `{ name, cueCount, lang? }` with camelCase keys, leaving `lang` out when it's None."
+targets = ["wasm32-unknown-unknown"]
+wasm_tests = true
+
+[dependencies]
+wasm-bindgen = "=0.2.130"
+serde = '{ version = "1", features = ["derive"] }'
+serde-wasm-bindgen = "0.6"
+js-sys = "0.3"
+wasm-bindgen-test = "0.3"

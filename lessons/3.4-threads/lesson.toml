@@ -1,0 +1,87 @@
+id = "3.4"
+title = "Threads, channels and Arc<Mutex>"
+phase = 3
+week = 10
+prereqs = ["3.3"]
+try_reveal = "A spawned thread may run longer than `main`'s locals live, so its closure can't borrow `cues` (E0373). Move the data in with `thread::spawn(move || ...)`, or use `thread::scope`, whose threads are guaranteed to finish before the scope ends and may borrow."
+
+[learn_check]
+q = "Several threads must add to one Vec. Which type?"
+options = ["`Rc<RefCell<Vec<T>>>`", "`Arc<Mutex<Vec<T>>>`: Arc shares across threads, Mutex lets one thread at a time change it", "`&mut Vec<T>` in each thread", "`Box<Vec<T>>`"]
+answer = 1
+explain = "Rc and RefCell are single-threaded (not Send/Sync). Arc and Mutex are their thread-safe versions."
+
+[[review]]
+q = "What does `handle.join()` give you?"
+options = ["Nothing", "A `Result` with the thread's return value, or Err if the thread panicked", "The thread's id", "A new thread"]
+answer = 1
+
+[[review]]
+q = "Why does `thread::scope` let threads borrow local data?"
+options = ["It copies the data", "The scope waits for all its threads before it returns, so the borrows can't outlive the data", "Borrows are always allowed", "It uses unsafe"]
+answer = 1
+
+[[review]]
+q = "When does `for msg in rx` (an mpsc Receiver) stop?"
+options = ["After the first message", "When every Sender has been dropped and the queue is empty", "After a timeout", "Never"]
+answer = 1
+
+[[review]]
+q = "error[E0277]: `Rc<String>` cannot be sent between threads safely. Fix?"
+options = ["`unsafe impl Send`", "Use `Arc<String>`", "Clone the Rc", "Use a Box"]
+answer = 1
+
+[[review]]
+q = "What's the risk of holding a `MutexGuard` while doing slow work?"
+options = ["None", "Every other thread that needs the lock waits; keep locked sections short", "The data is copied", "The guard expires"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0373]: closure may outlive the current function, but it borrows `cues`, on `thread::spawn(|| cues.len())`. Two fixes?"
+options = ["`unsafe` or `static`", "`thread::spawn(move || cues.len())` (the thread owns cues), or `thread::scope(|s| s.spawn(|| cues.len()))`", "`thread::spawn(&|| cues.len())`", "Call `.clone()` on the closure"]
+answer = 1
+
+[[prove_questions]]
+q = "Results arrive through a channel in a random order, but must come out in input order. Simplest fix?"
+options = ["Sleep between spawns", "Send `(index, result)` and put each result at its index (or sort by index)", "Use one thread", "Use a Mutex around the channel"]
+answer = 1
+
+[[prove_questions]]
+q = "A counter shared by 8 threads, just a number. Which is the lightest choice?"
+options = ["`Arc<Mutex<Vec<u64>>>`", "`Arc<AtomicU64>` with `fetch_add(1, Ordering::Relaxed)`", "`Rc<Cell<u64>>`", "`static mut COUNT: u64`"]
+answer = 1
+
+[[prove_questions]]
+q = "Many threads read a cache, few write. Which lock?"
+options = ["`Mutex`", "`RwLock`: many readers at once, or one writer", "No lock needed", "`RefCell`"]
+answer = 1
+
+[[prove_questions]]
+q = "Several workers take jobs from one `mpsc::Receiver`. How do they share it?"
+options = ["Clone the Receiver", "`Arc<Mutex<Receiver<Job>>>`: lock, `recv()`, unlock, then do the job", "Each gets its own channel only", "Receivers are Sync"]
+answer = 1
+
+[[prove_questions]]
+q = "`let total = data.lock().unwrap(); thread::sleep(slow); *total + 1`. What's wrong?"
+options = ["Nothing", "The lock is held during the slow sleep; copy the value out and drop the guard first", "`unwrap` on a Mutex panics always", "sleep can't be used with threads"]
+answer = 1
+
+[[cards]]
+front = "Spawn and get a result?"
+back = "`let h = thread::spawn(move || work()); let r = h.join().unwrap();`"
+
+[[cards]]
+front = "Threads that borrow?"
+back = "`thread::scope(|s| { s.spawn(|| use(&data)); });` all join at the end of the scope."
+
+[[cards]]
+front = "Channel?"
+back = "`let (tx, rx) = mpsc::channel(); let tx2 = tx.clone();` send with `tx.send(v)`, receive with `for v in rx`. Drop all senders to end it."
+
+[[cards]]
+front = "Shared mutable state?"
+back = "`let s = Arc::new(Mutex::new(v)); let s2 = Arc::clone(&s); s2.lock().unwrap().push(x);`"
+
+[[cards]]
+front = "Shared counter?"
+back = "`Arc<AtomicUsize>`, `n.fetch_add(1, Ordering::Relaxed)`, `n.load(Ordering::Relaxed)`."

@@ -1,0 +1,5 @@
+task = "Write `run_limited`: run every job concurrently, but never more than `limit` at the same time."
+required = ["Semaphore"]
+
+[dependencies]
+tokio = '{ version = "1", features = ["full", "test-util"] }'

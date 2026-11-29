@@ -1,0 +1,6 @@
+task = "The JSON's shape is unknown. Write `texts`: every string stored under a key named \"text\", at any depth, in document order. Write `count_keys` too."
+banned = ["derive", "to_string()", "split", "find("]
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = '{ version = "1", features = ["preserve_order"] }'

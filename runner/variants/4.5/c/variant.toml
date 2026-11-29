@@ -1,0 +1,5 @@
+task = "Write `join_lines`: join texts with \"\n\" using exactly one allocation (none for an empty slice)."
+targets = ["wasm32-unknown-unknown"]
+
+[dependencies]
+wasm-bindgen = "=0.2.130"

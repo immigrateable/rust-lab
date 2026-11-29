@@ -1,0 +1,11 @@
+id = "5.4-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Two bugs. Updates from 1.9.3 to 1.10.0 are never offered. And Mac users never find their download, because the manifest names Macs differently. Fix both."
+hints = ["`available > installed` compares text: \"1.10.0\" < \"1.9.3\". Parse both into `(u64, u64, u64)` and compare those; anything unparsable is not newer.", "Rust says `macos`; updater manifests say `darwin`. Map it: `\"macos\" => \"darwin\"`, `other => other`."]
+
+[why]
+q = "Why should an unparsable version count as \"not newer\"?"
+options = ["It shouldn't", "Installing something you can't even read the version of is riskier than waiting for a valid manifest", "It's faster", "Tauri requires it"]
+answer = 1
+explain = "Fail safe: when in doubt, don't replace the app."

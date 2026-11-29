@@ -1,0 +1,11 @@
+id = "3.5-ex2"
+kind = "fill-the-gap"
+minutes = 8
+task = "Fill in the three `___`: `within` gives up after a time limit, and `first` returns whichever of two slow texts arrives first."
+hints = ["`tokio::time::timeout(limit, future)` gives a `Result`; turn it into an Option with `.ok()`.", "Racing futures is a macro: `tokio::select! { x = a => x, y = b => y }`."]
+
+[why]
+q = "In `first`, what happens to the slower `slow(...)` call when the faster one finishes?"
+options = ["It keeps running in the background", "select! drops it, which cancels it at its current `.await`", "It finishes first anyway", "It panics"]
+answer = 1
+explain = "Dropping a future cancels it. That's why select! and timeout need no cleanup code."

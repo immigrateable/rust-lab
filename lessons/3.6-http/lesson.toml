@@ -1,0 +1,87 @@
+id = "3.6"
+title = "HTTP with reqwest, and error design"
+phase = 3
+week = 11
+prereqs = ["3.5"]
+try_reveal = "`?` needs the function to return a Result it can put the error into, and `main` returns `()` (E0277). Make it `async fn main() -> Result<(), reqwest::Error>` (or `Box<dyn std::error::Error>`) and end with `Ok(())`."
+
+[learn_check]
+q = "The server answers 404. What does `client.get(url).send().await` return?"
+options = ["An Err", "`Ok(response)` with status 404: an HTTP error status is still a successful request; check `status()` or call `error_for_status()`", "A panic", "None"]
+answer = 1
+explain = "reqwest's Err means the request itself failed (no connection, timeout, bad body). Status codes are data you decide about."
+
+[[review]]
+q = "Why create one `reqwest::Client` and reuse it?"
+options = ["Clients are free", "It keeps a connection pool and settings (timeouts, headers); a new client per request loses both", "Only one may exist", "It's required by tokio"]
+answer = 1
+
+[[review]]
+q = "How do you send a struct as a JSON body?"
+options = ["`format!` it", "`client.post(url).json(&body)`, with `body: Serialize`", "`.body(body)`", "`.text(body)`"]
+answer = 1
+
+[[review]]
+q = "What does `#[from]` on `Network(#[from] reqwest::Error)` buy you?"
+options = ["Nothing", "`?` on a reqwest error converts it into your error enum automatically", "A retry", "A Display message"]
+answer = 1
+
+[[review]]
+q = "Why an error enum (NotFound, Status(u16), Network) instead of returning `reqwest::Error`?"
+options = ["Enums are faster", "Callers can react to cases that matter to them (show 'not found', retry on 503) without knowing HTTP details", "reqwest errors can't be returned", "Style"]
+answer = 1
+
+[[review]]
+q = "How do you add `?page=2&lang=en` safely?"
+options = ["String concatenation", "`.query(&[(\"page\", \"2\"), (\"lang\", \"en\")])`: values get escaped", "`.param`", "Headers"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0277]: the trait bound `NewCue: Serialize` is not satisfied, on `.json(&cue)`. Fix?"
+options = ["Use `.body(cue)`", "`#[derive(Serialize)]` on NewCue", "Convert to a String first", "`.json(cue.clone())`"]
+answer = 1
+
+[[prove_questions]]
+q = "A 422 response with `{\"error\":\"empty text\"}` ends up as \"error decoding response body\". Why, and fix?"
+options = ["reqwest bug", "The code parsed every response as the success type; check the status first and parse 422 bodies as the error shape", "422 has no body", "Use `.text()` always"]
+answer = 1
+
+[[prove_questions]]
+q = "How do you tell a timeout apart from other network errors?"
+options = ["Parse the message", "`err.is_timeout()` on the reqwest::Error", "Status code 408 only", "You can't"]
+answer = 1
+
+[[prove_questions]]
+q = "Where should a request timeout be set?"
+options = ["Nowhere: requests never hang", "On the client, `Client::builder().timeout(Duration::from_secs(10)).build()?`, or per request with `.timeout(..)`", "In tokio::main", "In the server only"]
+answer = 1
+
+[[prove_questions]]
+q = "Retrying a request: which responses are reasonable to retry?"
+options = ["All of them", "Network errors and 503/502/429 style temporary failures, a limited number of times; never 400 or 404", "Only 200", "Only 404"]
+answer = 1
+
+[[prove_questions]]
+q = "An API returns pages: `{\"items\": [...], \"next\": 3}` or `\"next\": null`. Collecting everything is?"
+options = ["One request", "A loop: fetch page, extend the list, follow `next` until it's null", "Recursion with no limit on the server", "Impossible with reqwest"]
+answer = 1
+
+[[cards]]
+front = "GET JSON?"
+back = "`let cues: Vec<Cue> = client.get(url).send().await?.error_for_status()?.json().await?;`"
+
+[[cards]]
+front = "POST JSON?"
+back = "`client.post(url).json(&body).send().await?` (body derives Serialize)."
+
+[[cards]]
+front = "Status handling?"
+back = "`match res.status().as_u16() { 200 => ..., 404 => Err(NotFound), c => Err(Status(c)) }`"
+
+[[cards]]
+front = "Error enum?"
+back = "`#[derive(Error)] enum ApiError { #[error(\"network: {0}\")] Network(#[from] reqwest::Error), #[error(\"not found\")] NotFound, ... }`"
+
+[[cards]]
+front = "Timeouts?"
+back = "`Client::builder().timeout(d).build()?`; `err.is_timeout()` tells you it happened."

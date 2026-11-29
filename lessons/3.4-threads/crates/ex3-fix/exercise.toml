@@ -1,0 +1,11 @@
+id = "3.4-ex3"
+kind = "fix-the-bug"
+minutes = 10
+task = "Two bugs. First it doesn't compile. Then the results come back in the wrong order: make `shout_all` return them in input order, still one thread per text."
+hints = ["E0277 \"`Rc<String>` cannot be sent between threads safely\": Rc's counter isn't thread-safe. `Arc` is the same idea for threads: `use std::sync::Arc` and `Arc::new`, `Arc::clone`.", "Results arrive in the order threads finish. Send the index with the result, `tx.send((i, ...))`, then place each one: `let mut out = vec![String::new(); n]; for (i, s) in rx { out[i] = s; }`."]
+
+[why]
+q = "Why did `Rc` fail to compile while `Arc` works?"
+options = ["Arc is newer", "Rc updates its count without atomic operations, so two threads could corrupt it; Rc isn't `Send`, and the compiler stops it at the thread boundary", "Rc can't hold Strings", "Arc copies the data"]
+answer = 1
+explain = "Thread safety is part of the type. The error appears where the value would cross into another thread."

@@ -1,0 +1,11 @@
+id = "3.2-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines into `describe`: parse the arguments with `try_parse_from`, turn the subcommand into one line of text, and return it. A parse error goes back to the caller with `?`."
+hints = ["Parsing comes first, and `?` passes clap's error up: `let cli = Cli::try_parse_from(args)?;`.", "`let line = match cli.cmd {` opens the match, its two arms follow, and `};` closes it before `Ok(line)`."]
+
+[why]
+q = "Why `try_parse_from` here and not `Cli::parse()`?"
+options = ["It's faster", "`parse` reads the real command line and exits the process on errors; `try_parse_from` takes the given list and returns a Result a test can check", "`parse` can't do subcommands", "They're the same"]
+answer = 1
+explain = "Code that may exit the process can't be tested. Keep parsing in a function that returns a Result and call `parse` only in main."

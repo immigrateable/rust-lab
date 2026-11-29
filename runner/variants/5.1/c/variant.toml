@@ -1,0 +1,7 @@
+task = "Write the command `load`: read a file and return its line count. Errors reach JS as `{ kind, message }` objects: kind \"notFound\" for a missing file, \"other\" for anything else."
+testkit_features = ["tauri"]
+
+[dependencies]
+tauri = "2"
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

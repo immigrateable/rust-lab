@@ -1,0 +1,11 @@
+id = "3.3-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Two bugs. `read_log` doesn't compile; make it return the lines, or an empty list when the file doesn't exist yet, while other errors still come back. Then `append_line` fails on a new file; make it create the file."
+hints = ["`fs::read_to_string` returns a Result. Match it: `Ok(text) => Ok(text.lines().map(String::from).collect())`, `Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(Vec::new())`, `Err(e) => Err(e)`.", "`append(true)` alone only opens existing files: add `.create(true)`."]
+
+[why]
+q = "Why not `fs::read_to_string(path).unwrap_or_default()` in `read_log`?"
+options = ["It doesn't compile", "It would also hide real problems (no permission, the path is a folder) by pretending the log is empty", "It's slower", "It panics"]
+answer = 1
+explain = "Handle the one error you expect and pass the rest up. Swallowing every error turns bugs into silent wrong answers."

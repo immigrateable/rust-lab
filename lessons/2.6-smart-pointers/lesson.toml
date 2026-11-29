@@ -1,0 +1,92 @@
+id = "2.6"
+title = "Box, Rc and RefCell"
+phase = 2
+week = 7
+prereqs = ["2.5"]
+try_reveal = "A `Timeline` holds a whole `Timeline` inside it, so its size would be infinite (E0072). Put the inner one behind a pointer: `Cue(String, Box<Timeline>)`. A `Box` is one pointer wide whatever it points at, and the value it owns lives on the heap."
+
+[learn_check]
+q = "Two tracks must hold the same cue, and neither owns it alone. Which type?"
+options = ["`Box<Cue>`", "`Rc<Cue>`: shared ownership, freed when the last Rc goes", "`&'static Cue`", "`RefCell<Cue>`"]
+answer = 1
+explain = "`Box` has exactly one owner. `Rc` counts owners: `Rc::clone` adds one, dropping removes one, and the value is freed at zero."
+
+[[review]]
+q = "Why does `enum List { End, Item(String, List) }` fail to compile?"
+options = ["Enums can't hold Strings", "It contains itself, so its size is infinite; `Box<List>` gives it a fixed size", "It needs `#[derive(Debug)]`", "Lists must be Vec"]
+answer = 1
+
+[[review]]
+q = "What does `Rc::clone(&cue)` copy?"
+options = ["The whole Cue", "Only the pointer: it adds one to the owner count", "Nothing, it moves the Rc", "The Cue's text"]
+answer = 1
+
+[[review]]
+q = "Why can't you `push` onto a `Vec` inside an `Rc<Vec<String>>`?"
+options = ["Rc is read-only on purpose: several owners could see the change, so it only hands out `&`", "Vecs inside Rc are frozen copies", "You need `Rc::push`", "It works if you clone first"]
+answer = 0
+
+[[review]]
+q = "When does `RefCell` panic?"
+options = ["Never", "When a `borrow_mut()` overlaps another borrow of the same cell at run time", "When the value is large", "When it's cloned"]
+answer = 1
+
+[[review]]
+q = "A child points back to its parent. Which type, so the two don't keep each other alive forever?"
+options = ["`Rc<Parent>`", "`Weak<Parent>`: it doesn't count as an owner; `upgrade()` gives an Rc while the parent lives", "`Box<Parent>`", "`&'static Parent`"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0072]: recursive type `Script` has infinite size, on `enum Script { End, Line(String, Script) }`. Fix?"
+options = ["`Line(String, &Script)`", "`Line(String, Box<Script>)`", "`#[derive(Sized)]`", "`Line(String, Vec<String>)` always"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0596]: cannot borrow data in an `Rc` as mutable, on `self.log.push(line)` where `log: Rc<Vec<String>>`. Fix?"
+options = ["`Rc::clone(&self.log).push(line)`", "`log: Rc<RefCell<Vec<String>>>` and `self.log.borrow_mut().push(line)`", "Make the method `&mut self`", "`log: Box<Vec<String>>` shared by both"]
+answer = 1
+
+[[prove_questions]]
+q = "This compiles but panics with `already borrowed: BorrowMutError`. Why?"
+code = """
+let items = self.list.borrow();
+if items.is_empty() {
+    self.list.borrow_mut().push(default());
+}"""
+options = ["`borrow` and `borrow_mut` can't be in one function", "`items` (a shared borrow) is still alive when `borrow_mut` runs; end it first, e.g. `let empty = self.list.borrow().is_empty();`", "`push` is not allowed on RefCell", "The Vec is too small"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0515]: cannot return value referencing temporary value, on `fn last(&self) -> Option<&String> { self.log.borrow().last() }`. Fix?"
+options = ["Add `'a`", "Return an owned copy: `-> Option<String>` with `.last().cloned()`; the Ref from `borrow()` ends when the function returns", "Use `borrow_mut` instead", "Make log `'static`"]
+answer = 1
+
+[[prove_questions]]
+q = "`fn format_for(name: &str) -> ??? ` returns an Srt or a Vtt, both implementing `Format`, chosen at run time. Which return type?"
+options = ["`impl Format`", "`Option<Box<dyn Format>>`", "`Option<Format>`", "`&dyn Format`"]
+answer = 1
+
+[[prove_questions]]
+q = "A child holds `Weak<Group>` for its parent. After the parent's last Rc is dropped, `child.parent.upgrade()` returns?"
+options = ["The parent, kept alive by the child", "`None`: Weak doesn't own, so the parent is gone", "A panic", "A dangling pointer"]
+answer = 1
+
+[[cards]]
+front = "Recursive type?"
+back = "Put the inner value in a `Box`: `Line(String, Box<Script>)`."
+
+[[cards]]
+front = "Different types behind one type?"
+back = "`Box<dyn Trait>`, e.g. `Vec<Box<dyn Filter>>`."
+
+[[cards]]
+front = "Shared ownership?"
+back = "`Rc<T>`: `Rc::clone(&x)` adds an owner, `Rc::strong_count(&x)` counts them."
+
+[[cards]]
+front = "Change something behind `&self` or an `Rc`?"
+back = "`RefCell<T>`: `.borrow()` to read, `.borrow_mut()` to change. Overlapping a borrow_mut panics."
+
+[[cards]]
+front = "Pointer back to an owner?"
+back = "`Weak<T>` from `Rc::downgrade(&rc)`; `weak.upgrade()` gives `Option<Rc<T>>`."

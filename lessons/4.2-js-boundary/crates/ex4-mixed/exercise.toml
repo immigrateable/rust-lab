@@ -1,0 +1,14 @@
+id = "4.2-ex4"
+kind = "mixed"
+minutes = 15
+task = "Write `apply_events`: JS sends the player state and a list of tagged events; apply them in order and send the new state back as a plain object. Unknown event types throw."
+interleaves = "2.7"
+targets = ["wasm32-unknown-unknown"]
+wasm_tests = true
+hints = ["serde (2.7): `#[derive(Deserialize)] #[serde(tag = \"type\", rename_all = \"lowercase\")] enum Event { Play, Pause, Seek { ms: u32 }, Speed { x: f64 } }` and a `State` with `#[serde(rename_all = \"camelCase\")]`.", "`let mut s: State = serde_wasm_bindgen::from_value(state)?; let events: Vec<Event> = serde_wasm_bindgen::from_value(events)?;` then a `match` per event.", "Return `Ok(serde_wasm_bindgen::to_value(&s)?)`. A struct becomes a plain object already."]
+
+[why]
+q = "Why deserialize events into an enum instead of reading `type` with Reflect?"
+options = ["Reflect is unsafe", "The enum lists every valid event with its fields; serde rejects unknown types and missing fields, and the match makes you handle each case", "It's shorter only", "Reflect can't read strings"]
+answer = 1
+explain = "Typed data at the boundary turns JS's loose objects into cases the compiler checks."

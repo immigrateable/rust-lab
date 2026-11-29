@@ -1,0 +1,11 @@
+id = "5.3-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Two bugs. `read_sub` doesn't compile. Then it reads files outside the library when the frontend asks for `../secret.txt` or an absolute path: refuse those."
+hints = ["`fs::read_to_string` returns an io::Result; the command returns `Result<String, String>`: `.map_err(|e| format!(\"{name}: {e}\"))`.", "In `inside`, before joining: `if rel.is_absolute() || rel.components().any(|c| matches!(c, Component::ParentDir)) { return Err(format!(\"{name}: outside the library\")); }`"]
+
+[why]
+q = "The frontend is your own code. Why distrust its file names?"
+options = ["You shouldn't", "A bug, a malicious subtitle file rendered as HTML, or an injected script can make it send any name; the Rust side is the last line of defence", "Tauri requires it", "For speed"]
+answer = 1
+explain = "Treat every command argument like input from the internet."

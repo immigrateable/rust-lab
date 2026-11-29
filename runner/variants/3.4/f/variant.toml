@@ -1,0 +1,2 @@
+task = "Write `Cache::get_or_insert`: many threads read at once, and for each key `make` runs exactly once even when threads ask for it at the same moment."
+required = ["RwLock"]

@@ -1,0 +1,12 @@
+id = "4.3-ex2"
+kind = "fill-the-gap"
+minutes = 8
+task = "Fill in the three `___`: bring in the trait that allows downcasting, downcast the element to a video, and read its current time in seconds. Then write the pure `text_at`."
+targets = ["wasm32-unknown-unknown"]
+hints = ["`dyn_into` comes from a trait: `use wasm_bindgen::JsCast;`.", "The target type: `dyn_into::<HtmlVideoElement>()`. Its time: `video.current_time()`, in seconds as f64.", "`text_at`: convert seconds to ms with `(secs * 1000.0) as u64`, then find the cue with `start_ms <= ms < end_ms`."]
+
+[why]
+q = "Why can `dyn_into::<HtmlVideoElement>()` fail?"
+options = ["It never fails", "The element might be any kind (a div); the check happens at run time against the real JS object", "Videos can't be downcast", "Only in Firefox"]
+answer = 1
+explain = "Rust can't know what `querySelector` returned. `dyn_into` checks `instanceof` and gives the element back in Err if it doesn't match."

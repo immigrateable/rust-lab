@@ -1,0 +1,13 @@
+id = "4.2-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines into `shift_cues`: read the JS array into Rust cues, move every time (stopping at 0), and give a JS array back. A badly shaped input throws in JS. The tests run in wasm."
+targets = ["wasm32-unknown-unknown"]
+wasm_tests = true
+hints = ["`from_value` comes first and needs `mut`: the loop changes the cues.", "`Ok(serde_wasm_bindgen::to_value(&cues)?)` is last; `?` turns serde's error into a JsError."]
+
+[why]
+q = "What happens when JS passes `[{startMs: \"soon\"}]`?"
+options = ["The cue is skipped", "`from_value` returns an Err, `?` returns it as a JsError, and JS sees a thrown Error with serde's message", "A panic", "startMs becomes 0"]
+answer = 1
+explain = "The shape check is the point of deserializing into a type: bad input becomes a clear error at the boundary."

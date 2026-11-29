@@ -1,0 +1,9 @@
+[package]
+name = "ext-fill"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dev-dependencies]
+testkit = { path = "../../../../testkit" }
+serde_json = "1"

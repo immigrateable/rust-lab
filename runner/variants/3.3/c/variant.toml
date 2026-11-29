@@ -1,0 +1,1 @@
+task = "Write `rename_ext`: in one folder (not subfolders), rename every file with extension `from` to the same name with extension `to`. Skip a file when the target name already exists. Return how many were renamed."

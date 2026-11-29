@@ -1,0 +1,5 @@
+task = "Write `allowed`: does a path match any scope pattern? Patterns may start with `$APPDATA` or `$HOME` and use `*` (one path part) and `**` (any number of parts)."
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

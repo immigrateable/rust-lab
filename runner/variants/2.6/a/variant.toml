@@ -1,0 +1,2 @@
+task = "A `Script` is a chain of lines built from `Box`es. Write `from_lines`, `len`, `is_empty` and `texts`."
+banned = ["Vec<Script>", "VecDeque"]

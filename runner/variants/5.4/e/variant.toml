@@ -1,0 +1,5 @@
+task = "Write `notes_between`: from a JSON list of releases, the notes for every version newer than the installed one up to and including the latest, newest first."
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

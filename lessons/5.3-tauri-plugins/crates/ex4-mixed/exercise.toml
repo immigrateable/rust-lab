@@ -1,0 +1,12 @@
+id = "5.3-ex4"
+kind = "mixed"
+minutes = 18
+task = "Write the library commands over files (3.3): `list_subs`, `read_sub` and `save_sub`, all confined to the library folder and to .srt/.vtt names. Then write `capabilities/default.json` granting the main window only core:default and the dialog's open and save."
+interleaves = "3.3"
+hints = ["Files (3.3): `list_subs` reads the folder with `fs::read_dir`, keeps files whose extension is srt or vtt, returns their names sorted.", "One check for every name: not absolute, no `..`, no folders (`Path::new(name).components().count() == 1`), and extension srt or vtt; otherwise Err(\"bad name: <name>\").", "The capability is JSON with `identifier`, `windows` and `permissions`; the test also forbids any `fs:` permission."]
+
+[why]
+q = "Why grant `dialog:allow-open` instead of `dialog:default`?"
+options = ["Same thing", "Least privilege: a default set may include more commands than the app uses; grant exactly what the UI calls", "allow-open is faster", "default is deprecated"]
+answer = 1
+explain = "Each extra permission is something an injected script could use. Grant only what you call."

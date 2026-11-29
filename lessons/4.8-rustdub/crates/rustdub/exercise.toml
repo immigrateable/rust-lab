@@ -1,0 +1,13 @@
+id = "4.8-rustdub"
+kind = "project"
+minutes = 300
+task = "Build RustDub: the wasm API over your subcore, the MV3 manifest, the service worker, the content script and the popup, as the brief describes. The tests run your Rust natively, then your JavaScript in Node against your real .wasm."
+requires = ["2.8-subcore"]
+targets = ["wasm32-unknown-unknown"]
+hints = ["Start with `src/lib.rs`: `Track` holds `Vec<subcore::Cue>`. `parse` is `subcore::detect(text).parse(text)` with errors mapped by `to_string()`; `text_at` is `subcore::at(&self.cues, ms.max(0.0) as u64)`.", "background.js: `let track = null; const ready = init();` Each message handler is `ready.then(async () => { ... reply(...) }); return true;`. For `shift`, read `offsetMs` with `await chrome.storage.local.get('offsetMs')`, add, then `set`.", "content.js runs as a classic script: use `function attach(video, doc)` (not `const attach = ...`) so the test can call it, and `await chrome.runtime.sendMessage(...)` inside the timeupdate listener."]
+
+[why]
+q = "Why does the parsed track live in the service worker instead of the content script?"
+options = ["Content scripts can't run wasm", "One copy for every tab and for the popup, loaded once; content scripts ask for one line at a time, which is a tiny message", "The worker is faster", "Chrome requires it"]
+answer = 1
+explain = "Keep big data in one place and send small answers. The same idea as keeping data on the Rust side of the wasm boundary."

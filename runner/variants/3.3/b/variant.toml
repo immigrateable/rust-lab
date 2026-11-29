@@ -1,0 +1,2 @@
+task = "Write `find_files`: every file under `root`, at any depth, with the given extension, sorted."
+banned = ["walkdir", "glob"]

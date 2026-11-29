@@ -1,0 +1,13 @@
+id = "3.1-ex1"
+kind = "parsons"
+minutes = 6
+task = "Replace `shout` with the two versions from the comment, in the right order: with the `loud` feature it uppercases, without it the text comes back unchanged. The check runs the tests twice, without and with `--features loud`."
+test_features = ["loud"]
+required = ["cfg(not(feature"]
+hints = ["Each `#[cfg(...)]` line goes directly above the `pub fn` it controls.", "`#[cfg(feature = \"loud\")]` belongs to the version with `to_uppercase`."]
+
+[why]
+q = "Why doesn't Rust complain that `shout` is defined twice?"
+options = ["Duplicate functions are allowed", "The two cfgs are opposites, so exactly one version is compiled in any build", "The second one wins", "cfg renames them"]
+answer = 1
+explain = "`#[cfg]` removes the item from the build when its condition is false. The compiler only ever sees one `shout`."

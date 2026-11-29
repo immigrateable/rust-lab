@@ -1,0 +1,11 @@
+id = "2.6-ex3"
+kind = "fix-the-bug"
+minutes = 10
+task = "Two bugs, one after the other. First `last` doesn't compile; make it return the newest line. Then `tally` panics at run time with `already borrowed`; make it work without changing what it writes."
+hints = ["E0515 \"cannot return value referencing temporary value\": `borrow()` gives a guard (`Ref`) that ends when `last` returns, so no `&` into it can leave. Return an owned copy: `-> Option<String>` and `self.log.borrow().last().cloned()`.", "`already borrowed: BorrowMutError`: `log` (from `borrow()`) is still alive when `borrow_mut()` runs. Count in one statement so the read ends first: `let n = self.log.borrow().iter().filter(...).count();`, then push."]
+
+[why]
+q = "Why did `tally` compile but panic?"
+options = ["RefCell has a bug", "RefCell checks the one-writer rule at run time: a `borrow_mut` while a `borrow` is alive panics instead of failing to compile", "`format!` can't run inside a borrow", "The Vec was full"]
+answer = 1
+explain = "That is RefCell's trade: you can change data behind `&self`, but overlapping borrows are found only when the code runs. Keep each borrow to one statement when you can."

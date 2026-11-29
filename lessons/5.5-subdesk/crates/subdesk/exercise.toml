@@ -1,0 +1,12 @@
+id = "5.5-subdesk"
+kind = "project"
+minutes = 300
+task = "Build SubDesk's backend: one managed document over your subcore, the seven commands from the brief, undo, dirty tracking and the `doc-changed` event. The tests drive it through Tauri's mock runtime and also build the real app shell."
+requires = ["2.8-subcore"]
+hints = ["State: `pub struct Doc { path: Option<PathBuf>, cues: Vec<subcore::Cue>, history: Vec<Vec<subcore::Cue>>, dirty: bool }` managed as `Mutex<Doc>`. Commands need `R: Runtime` generics to take `AppHandle<R>` for events.", "One helper for every change: lock, copy the cues, apply the change to the copy (return Err before touching anything), push the old cues to history, store the new ones, set dirty, build the summary, drop the lock, then emit.", "save: `let fmt = format.or_else(|| Path::new(&path).extension()...)`; write with `subcore::format_for(&fmt)?.write(&cues)`; on success set `path` and `dirty = false`."]
+
+[why]
+q = "Why does every command clone the cues it returns instead of returning a reference into the state?"
+options = ["References are slow", "The result is serialized to JSON after the command returns and the lock is released; nothing can borrow from inside the Mutex past that point", "Clippy requires it", "Cues aren't Copy"]
+answer = 1
+explain = "Commands hand JSON to another process (the webview). Owned data crosses boundaries; borrows don't."

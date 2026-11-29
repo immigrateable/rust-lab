@@ -3,3 +3,4 @@ target/
 work/prove-*/
 work/verify-*/
 mutants.out*/
+lessons/*/crates/*/gen/

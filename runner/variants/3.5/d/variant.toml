@@ -1,0 +1,4 @@
+task = "Write `spawn_counter`: a background task that counts the words of every text it receives and reports the total when the channel closes."
+
+[dependencies]
+tokio = '{ version = "1", features = ["full", "test-util"] }'

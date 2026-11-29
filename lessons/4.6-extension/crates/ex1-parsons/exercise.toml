@@ -1,0 +1,11 @@
+id = "4.6-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines in `ext/background.js` into a service worker that loads the wasm package once and answers convert messages. The test runs it in Node with a stand-in `chrome` and a fake `pkg/rustdub.js`."
+hints = ["Imports first, then `const ready = init();`, then the listener.", "Inside the listener, reply after `ready` resolves, and `return true;` as the listener's last line so Chrome waits for the reply."]
+
+[why]
+q = "Why `const ready = init();` once at the top instead of `await init()` inside the listener?"
+options = ["Style", "The wasm loads once when the worker starts; every message just waits for the same promise instead of loading it again", "init can't be awaited", "Listeners can't be async"]
+answer = 1
+explain = "Start expensive setup early, share its promise. A promise can be awaited many times."

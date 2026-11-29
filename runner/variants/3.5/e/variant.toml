@@ -1,0 +1,5 @@
+task = "Write `get_with_retry`: try the flaky server up to `max_tries` times, waiting 100, 200, 400 ms (doubling) between tries. Return the first success or the last error."
+banned = ["std::thread::sleep", "thread::sleep"]
+
+[dependencies]
+tokio = '{ version = "1", features = ["full", "test-util"] }'

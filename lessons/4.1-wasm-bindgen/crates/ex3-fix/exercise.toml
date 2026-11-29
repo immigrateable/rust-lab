@@ -1,0 +1,12 @@
+id = "4.1-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Two bugs. The wasm build fails on `text_at`; return something JS can hold. Then `gap_before` panics on overlapping cues (in the browser, a bare `unreachable` error): return 0 instead."
+targets = ["wasm32-unknown-unknown"]
+hints = ["\"cannot return a borrowed ref with #[wasm_bindgen]\": JS can't keep a borrow into Rust memory. Return `Option<String>`: `.map(|c| c.text.clone())`.", "\"attempt to subtract with overflow\": `u32 - u32` panics when the result would be negative. `saturating_sub` stops at 0."]
+
+[why]
+q = "Why fix the overflow instead of catching the panic in JS?"
+options = ["JS can't catch errors", "A wasm panic aborts the instance with an unhelpful `unreachable` trap and may leave it unusable; arithmetic that can't panic is the fix", "Panics are faster", "It's only a warning"]
+answer = 1
+explain = "In wasm a panic is a trap, not an exception you recover from. Make edge cases values: saturating math, Option, Result."

@@ -1,0 +1,12 @@
+id = "4.6-ex4"
+kind = "mixed"
+minutes = 15
+task = "Write `problems`, a manifest linter in Rust: deserialize the JSON with serde (2.7) and list every MV3 problem it finds, in the order given in the doc comment."
+interleaves = "2.7"
+hints = ["serde (2.7): small structs with only the fields you check; `Option<T>` and `#[serde(default)]` for anything that may be missing, so a sparse manifest still parses.", "If parsing fails, return one problem: `not JSON: <serde's message>`. Otherwise push each problem's text when its condition holds.", "Version parts: `split('.')`, 1 to 4 parts, each a number up to 65535 with no leading zero (`\"0\"` is fine, `\"01\"` isn't)."]
+
+[why]
+q = "Why lint manifests in Rust instead of only loading them in Chrome?"
+options = ["Chrome can't load them", "A test or CI step catches mistakes before anyone loads the extension; Chrome's errors only show up when you try", "Rust is required", "Manifests are Rust files"]
+answer = 1
+explain = "Fast feedback: the same reason this course checks your code before you open a browser."

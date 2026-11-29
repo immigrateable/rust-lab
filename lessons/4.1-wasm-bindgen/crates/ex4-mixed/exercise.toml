@@ -1,0 +1,13 @@
+id = "4.1-ex4"
+kind = "mixed"
+minutes = 15
+task = "Write the exported `Player`: `Player.parse(text)` (a static method that throws on bad input), `textAt(ms)`, and a `count` getter. Errors are values (1.5) that JS receives as exceptions."
+interleaves = "1.5"
+targets = ["wasm32-unknown-unknown"]
+hints = ["Errors as values (1.5): a helper `fn parse_line(n: usize, line: &str) -> Result<(u32, u32, String), String>` with messages like `line 2: bad time`, then `collect::<Result<Vec<_>, _>>()?`.", "Static method for JS: `#[wasm_bindgen(js_name = parse)] pub fn parse(text: &str) -> Result<Player, String>` inside `#[wasm_bindgen] impl Player` (no `self`).", "Getter: `#[wasm_bindgen(getter)] pub fn count(&self) -> usize`; `text_at` returns `Option<String>`."]
+
+[why]
+q = "Why return `Result<Player, String>` from `parse` instead of panicking on bad input?"
+options = ["Panics can't happen in wasm", "Err becomes a normal thrown JS error with your message that the page can catch; a panic traps the whole module", "Strings are faster", "wasm-bindgen requires Result"]
+answer = 1
+explain = "At a boundary to other code, errors must be data the other side understands."

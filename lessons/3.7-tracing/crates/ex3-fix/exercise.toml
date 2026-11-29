@@ -1,0 +1,11 @@
+id = "3.7-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Two bugs. First it doesn't compile; keep the span but don't add Debug to `Track`, and record the language as a field. Then a skipped cue is logged at the wrong level: it must be a warning with its index."
+hints = ["`#[instrument]` records every argument with Debug, and `Track` has none. Skip it and record what matters: `#[instrument(skip(track), fields(lang = %track.lang))]`.", "A broken cue that the code skips is handled but wrong: `warn!(index, \"skipping cue with end before start\")`, not debug."]
+
+[why]
+q = "Why record `lang` as a field instead of deriving Debug on Track?"
+options = ["Debug is slow", "A Debug dump of the whole track (all cues) would flood every log line; a small field says what matters", "Track can't derive Debug", "Fields are required"]
+answer = 1
+explain = "Spans are attached to every event inside them. Keep them small and meaningful."

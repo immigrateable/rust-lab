@@ -1,0 +1,12 @@
+id = "2.6-ex4"
+kind = "mixed"
+minutes = 18
+task = "Build a `Pipeline` of filters of different types: write the three filters, decide how `Pipeline` stores them, then write `with` and `run`. `Recorder` shares its list with the caller, who reads it after the pipeline is gone."
+interleaves = "2.1"
+hints = ["Traits (2.1): each filter is its own struct with `impl Filter for ...`. `Upper` returns `Some(text.to_uppercase())`; `MaxLen(n)` returns None when `text.chars().count() > n`.", "Different types in one list: `filters: Vec<Box<dyn Filter>>`, and `with` does `self.filters.push(Box::new(f)); self`.", "`Recorder` holds `Rc<RefCell<Vec<String>>>`; `apply` pushes with `borrow_mut()` and passes the text on. `run`: for each line, fold it through the filters with `?`-style early exit (a `for` loop with `match` works), and keep the lines that survive."]
+
+[why]
+q = "Why does `Recorder::apply` need `RefCell` to record lines?"
+options = ["Strings need RefCell", "`apply` takes `&self` and the list is shared through an Rc, so the only way to change it is a runtime-checked borrow", "Box requires it", "To make it faster"]
+answer = 1
+explain = "The trait says `&self`, and an Rc gives only shared access. RefCell moves the one-writer check to run time, which lets the shared list change."

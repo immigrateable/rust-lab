@@ -1,0 +1,6 @@
+id = "2.8"
+title = "Project: subcore"
+phase = 2
+week = 8
+prereqs = ["2.7"]
+project = true

@@ -1,0 +1,7 @@
+task = "This frontend sends snake_case keys: `invoke('make_cue', { start_ms, end_ms, text })`. Write `make_cue` so it accepts exactly those keys, returning `{ start, end, text }` as SRT times."
+testkit_features = ["tauri"]
+
+[dependencies]
+tauri = "2"
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

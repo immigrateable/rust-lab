@@ -1,0 +1,11 @@
+id = "5.2-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Two bugs, both at run time. First `load` fails with \"state not managed\". Then the frontend never hears about the change: it listens for `track-changed`. Fix both."
+hints = ["The command asks for `State<'_, Mutex<Track>>`, but setup manages a plain `Track`: a different type. Manage what the command asks for: `.manage(Mutex::new(Track::default()))`.", "Event names must match exactly. The frontend listens for `track-changed`."]
+
+[why]
+q = "Why is \"state not managed\" a run-time error and not a compile error?"
+options = ["Tauri bug", "State is stored by type in the app at run time; the compiler can't know which types setup will manage", "It's a warning", "Only in tests"]
+answer = 1
+explain = "That's why invoking every command in a test is worth it: it finds wiring mistakes the compiler can't."

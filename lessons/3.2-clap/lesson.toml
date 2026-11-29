@@ -1,0 +1,87 @@
+id = "3.2"
+title = "A CLI with clap"
+phase = 3
+week = 9
+prereqs = ["3.1"]
+try_reveal = "`parse` comes from the `Parser` trait, and a trait's methods only work when the trait is in scope (E0599, with a hint). Add `use clap::Parser;`. The derive writes the impl; the `use` lets you call it."
+
+[learn_check]
+q = "How do you test argument parsing without a real command line?"
+options = ["Set `std::env::args` by hand", "`Cli::try_parse_from([\"subtool\", \"shift\", \"--by\", \"500\"])`: returns a Result instead of exiting", "Run the binary in every test", "You can't"]
+answer = 1
+explain = "`parse()` prints and exits on bad input; `try_parse_from` takes any list of strings (the first is the program name) and returns `Result<Cli, clap::Error>`."
+
+[[review]]
+q = "Where does clap get the help text for an argument?"
+options = ["From `#[help = ...]` only", "From the `///` doc comment above the field", "From the README", "It has none"]
+answer = 1
+
+[[review]]
+q = "A field `output: Option<String>` with `#[arg(short, long)]`. What does it mean?"
+options = ["Required", "Optional: `-o FILE` or `--output FILE`, None when not given", "A boolean flag", "Positional"]
+answer = 1
+
+[[review]]
+q = "How do you add subcommands like `subtool shift` and `subtool convert`?"
+options = ["Parse args[1] by hand", "An enum deriving `Subcommand`, held by a field with `#[command(subcommand)]`", "One Parser per command", "`#[arg(sub)]`"]
+answer = 1
+
+[[review]]
+q = "`--format srt|vtt` should accept only those two words. Which derive?"
+options = ["`FromStr` by hand only", "`ValueEnum` on an enum, used as the field's type", "`Subcommand`", "`Deserialize`"]
+answer = 1
+
+[[review]]
+q = "Why does `--by -500` fail by default?"
+options = ["i64 can't be negative", "clap reads `-500` as a flag; allow it with `allow_negative_numbers = true` (or `allow_hyphen_values`)", "Use `--by=-500` only", "A bug in clap"]
+answer = 1
+
+[[prove_questions]]
+q = "Tests panic: \"Short option names must be unique for each argument, but '-o' is in use by both 'offset' and 'output'\". Fix?"
+options = ["Remove `short` from both", "Give one an explicit letter: `#[arg(short = 'b', long)] offset: i64`", "Rename the struct", "Make output positional"]
+answer = 1
+
+[[prove_questions]]
+q = "`#[arg(short, long, default_value_t = 1.5)] speed: f64`. What is `speed` when the flag isn't given?"
+options = ["0.0", "1.5", "None", "A parse error"]
+answer = 1
+
+[[prove_questions]]
+q = "A program must exit 0 for `--help` but 2 for a bad argument. With `match Cli::try_parse_from(args) { Err(e) => ... }`, what decides it?"
+options = ["The message text", "`e.kind()`: `ErrorKind::DisplayHelp` and `DisplayVersion` aren't failures", "Always 2", "`e.exit()` returns the code"]
+answer = 1
+
+[[prove_questions]]
+q = "`--size 200` must be rejected because sizes run from 8 to 72. Which attribute?"
+options = ["`#[arg(max = 72)]`", "`#[arg(long, value_parser = clap::value_parser!(u8).range(8..=72))]`", "Check it after parsing only", "`#[arg(long, range(8, 72))]`"]
+answer = 1
+
+[[prove_questions]]
+q = "`--delay 1.5s` should become 1500 ms. What plugs in your own conversion?"
+options = ["`#[arg(long, value_parser = parse_duration)]` with `fn parse_duration(s: &str) -> Result<u64, String>`", "`impl Display for u64`", "`#[arg(long, convert)]`", "Only a ValueEnum"]
+answer = 0
+
+[[prove_questions]]
+q = "`files: Vec<String>` as a positional argument. What does `subtool a.srt b.srt c.srt` give?"
+options = ["Only a.srt", "`[\"a.srt\", \"b.srt\", \"c.srt\"]`", "An error", "The last one"]
+answer = 1
+
+[[cards]]
+front = "Minimal clap CLI?"
+back = "`#[derive(Parser)] struct Cli { #[arg(short, long)] by: i64 }` and `Cli::parse()` (needs `use clap::Parser`)."
+
+[[cards]]
+front = "Test parsing?"
+back = "`Cli::try_parse_from([\"prog\", \"--by\", \"5\"])` returns `Result<Cli, clap::Error>`."
+
+[[cards]]
+front = "Subcommands?"
+back = "`#[derive(Subcommand)] enum Cmd { Shift { by: i64 }, Info }` and `#[command(subcommand)] cmd: Cmd`."
+
+[[cards]]
+front = "Fixed set of values?"
+back = "`#[derive(ValueEnum, Clone)] enum Format { Srt, Vtt }`, field `#[arg(long, value_enum)] to: Format`."
+
+[[cards]]
+front = "Help and version?"
+back = "`#[command(version, about)]` and `///` doc comments; `e.kind()` is `DisplayHelp` or `DisplayVersion` for those."

@@ -1,0 +1,2 @@
+task = "`Doc::words` counts words once and then remembers the answer, even though it takes `&self`. Add the cache and write `new`, `words` and `set_text`."
+required = ["Cell"]

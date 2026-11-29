@@ -1,0 +1,12 @@
+id = "4.3-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Two bugs. The crate doesn't compile: `style()` is missing, though the code is right (look at Cargo.toml). Then the pure `bottom_percent` gives the wrong numbers: fix the math."
+targets = ["wasm32-unknown-unknown"]
+hints = ["E0599 no method `style`: web-sys only has what its features enable. Add `\"CssStyleDeclaration\"` to the web-sys features in this crate's Cargo.toml.", "`(line / lines) * 80` divides integers first, which truncates to 0. Compute in f64: `10.0 + 80.0 * line as f64 / lines as f64`."]
+
+[why]
+q = "Why does a missing web-sys feature give \"no method\" instead of a clearer error?"
+options = ["A compiler bug", "Each method exists only behind its feature flag; without the flag the method isn't generated at all, so the compiler only sees it's missing", "Features are runtime", "Rust hides it"]
+answer = 1
+explain = "web-sys generates thousands of bindings; features keep build times down. The web-sys docs list each method's required features."

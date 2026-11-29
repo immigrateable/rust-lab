@@ -1,0 +1,11 @@
+id = "5.1-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Two bugs. First the crate doesn't compile: the command's error type can't reach JS. Then the frontend's call `invoke('read_shifted', { path, offsetMs })` is rejected: make the argument names match what JS sends."
+hints = ["\"the trait `Serialize` is not implemented for `std::io::Error`\": return `Result<String, String>` and turn the I/O error into text with `.map_err(|e| e.to_string())`.", "\"missing required key offset\": the parameter `offset` expects JS key `offset`. JS sends `offsetMs`, which maps to a parameter named `offset_ms`."]
+
+[why]
+q = "Why must a command's error type implement Serialize?"
+options = ["For logging", "The Err value is sent to JS as JSON to reject the invoke promise; it has to be turned into JSON", "Tauri requires all types to", "For speed"]
+answer = 1
+explain = "Everything that crosses to the frontend is JSON, errors included."

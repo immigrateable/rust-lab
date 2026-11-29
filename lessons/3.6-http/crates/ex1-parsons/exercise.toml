@@ -1,0 +1,11 @@
+id = "3.6-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines into `fetch_cues`: GET `{base}/cues`, turn an error status into an Err, parse the JSON body and return the cues."
+hints = ["Build the URL first, then send: `reqwest::get(url).await?` gives a Response even for a 404.", "`error_for_status()` comes before `json`: a 500 body isn't a list of cues."]
+
+[why]
+q = "Why call `error_for_status()` before `json()`?"
+options = ["It's required by reqwest", "Without it a 404 or 500 response would be parsed as cues and fail with a confusing decode error, or worse succeed", "It retries", "It makes json faster"]
+answer = 1
+explain = "Decide what the status means first. `error_for_status` is the quick way when every non-2xx is simply an error."

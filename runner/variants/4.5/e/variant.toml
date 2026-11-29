@@ -1,0 +1,5 @@
+task = "Write `Renderer`: it owns a buffer and `render(cues, ms)` returns the showing texts joined by \" | \" as a `&str` into that buffer. After the first frame, no allocation."
+targets = ["wasm32-unknown-unknown"]
+
+[dependencies]
+wasm-bindgen = "=0.2.130"

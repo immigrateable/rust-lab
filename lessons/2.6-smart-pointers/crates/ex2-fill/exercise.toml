@@ -1,0 +1,11 @@
+id = "2.6-ex2"
+kind = "fill-the-gap"
+minutes = 12
+task = "Tracks share cues instead of copying them. Fill in the two `___`, then write `texts`, `owners` and `filtered`. The tests check that the very same cue sits in both tracks."
+hints = ["The field holds shared cues: `Vec<Rc<Cue>>`. `add` stores another owner of the same cue: `Rc::clone(cue)`.", "`owners`: `Rc::strong_count(cue)`. `texts`: map each cue to `c.text.as_str()`.", "`filtered` keeps the shared cues: `track.cues.iter().filter(|c| c.text.contains(word)).cloned().collect()`. `.cloned()` on `&Rc<Cue>` clones the Rc, not the Cue."]
+
+[why]
+q = "After `filtered`, why does `Rc::ptr_eq` say the cue in both tracks is the same?"
+options = ["Rust merges equal values", "Cloning an `Rc` copies only the pointer and adds an owner; both point at one Cue", "`filtered` copied the text", "ptr_eq compares the text"]
+answer = 1
+explain = "That is the point of Rc: one value, several owners, counted. The Cue is freed when the last Rc goes."

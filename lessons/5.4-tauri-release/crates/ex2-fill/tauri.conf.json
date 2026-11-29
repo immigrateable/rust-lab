@@ -1,0 +1,8 @@
+{
+  "productName": "SubDesk",
+  "version": ___,
+  "identifier": ___,
+  "build": { "frontendDist": "../dist" },
+  "app": { "windows": [{ "title": "SubDesk" }] },
+  "bundle": { "active": true, "targets": ___, "icon": ["icons/icon.png"] }
+}

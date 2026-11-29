@@ -1,0 +1,12 @@
+id = "2.7-ex4"
+kind = "mixed"
+minutes = 18
+task = "Write `load_track`: parse the JSON, then check it, returning a `LoadError` for each problem. Write `save_track` too. `?` on the serde error must turn it into `LoadError::Json` by itself."
+interleaves = "1.5"
+hints = ["Errors as values (1.5): with thiserror, `#[error(\"bad JSON: {0}\")] Json(#[from] serde_json::Error)` gives you the `From` impl, so `serde_json::from_str(json)?` works.", "Checks after parsing, in this order: no cues gives `Empty`; a cue whose `end_ms <= start_ms` gives `BadTiming { index }`; a cue starting before the previous one ends gives `Overlap { index }` (index of the later cue). `windows(2)` with `enumerate` finds overlaps.", "`save_track`: `serde_json::to_string_pretty(track).unwrap()`. The test reads it back with `load_track` and compares."]
+
+[why]
+q = "What does `#[from]` on `Json(#[from] serde_json::Error)` give you?"
+options = ["A Display message", "`impl From<serde_json::Error> for LoadError`, so `?` converts the serde error into LoadError", "A copy of the error", "Nothing at run time"]
+answer = 1
+explain = "`?` calls `From::from` on the error. thiserror writes that impl for each `#[from]` field."

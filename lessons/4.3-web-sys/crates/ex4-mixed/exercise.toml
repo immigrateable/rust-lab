@@ -1,0 +1,13 @@
+id = "4.3-ex4"
+kind = "mixed"
+minutes = 15
+task = "Write the pure `Overlay::next`, which reports only changes, and `attach`, which updates a caption element on every `timeupdate` using an `Rc<RefCell<Overlay>>` shared with the listener closure."
+interleaves = "2.6"
+targets = ["wasm32-unknown-unknown"]
+hints = ["`next`: if the new text equals `self.shown`, return None; otherwise store it and return `Some(new)`. It's the only part tests can run, so get it exact.", "Shared state (2.6): `let state = Rc::new(RefCell::new(Overlay::default()));` and clone the video handle into the closure: `let v = video.clone();`.", "`let cb = Closure::<dyn FnMut()>::new(move || { if let Some(change) = state.borrow_mut().next(lookup(v.current_time())) { el.set_text_content(change.as_deref()); } });` then `video.add_event_listener_with_callback(\"timeupdate\", cb.as_ref().unchecked_ref())?; cb.forget();`"]
+
+[why]
+q = "Why `Rc<RefCell<Overlay>>` rather than a plain `Overlay` moved into the closure?"
+options = ["Closures can't own structs", "Here a plain move would work; the Rc<RefCell> lets other code (say a settings toggle) share and change the same state later", "web-sys requires Rc", "RefCell is faster"]
+answer = 1
+explain = "One owner is simplest. As soon as two listeners need the same state, Rc<RefCell> is the single-threaded way to share it."

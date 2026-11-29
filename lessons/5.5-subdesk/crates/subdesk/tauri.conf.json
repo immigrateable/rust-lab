@@ -1,0 +1,12 @@
+{
+  "productName": "SubDesk",
+  "version": "0.1.0",
+  "identifier": "com.multiaki.subdesk",
+  "build": { "frontendDist": "dist" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{ "title": "SubDesk", "width": 1000, "height": 700 }],
+    "security": { "csp": null }
+  },
+  "bundle": { "active": true, "targets": "all", "icon": ["icons/icon.png"] }
+}

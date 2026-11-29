@@ -1,0 +1,12 @@
+id = "3.4-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines into `total_len`: one scoped thread per chunk sums the lengths of its texts, then the results are joined and added up."
+required = ["scope"]
+hints = ["`thread::scope(|s| {` opens everything and `})` closes it: its value is the function's result.", "Collect the handles in the loop, and only after the loop join them; joining inside the loop would wait for each thread before starting the next."]
+
+[why]
+q = "Why can the threads borrow `chunks` without `Arc` or cloning?"
+options = ["Slices are Copy", "`thread::scope` joins every thread before it returns, so the borrow ends before `chunks` could go away", "Threads always can", "`move` copies the data"]
+answer = 1
+explain = "Scoped threads were added exactly for this: borrow, work in parallel, done."

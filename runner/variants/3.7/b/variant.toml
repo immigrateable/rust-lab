@@ -1,0 +1,6 @@
+task = "Put `render` inside a span with `#[instrument]`: record `name`, leave the cues out, and add a `count` field with the number of cues. Inside, log \"rendered\" at info."
+required = ["instrument"]
+
+[dependencies]
+tracing = "0.1"
+tracing-subscriber = "0.3"

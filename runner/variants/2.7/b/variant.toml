@@ -1,0 +1,6 @@
+task = "Read a JSON array of events with a \"type\" field into `Event`, and write `total_ms` and `texts`. Add whatever serde attributes `Event` needs."
+banned = ["Value"]
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

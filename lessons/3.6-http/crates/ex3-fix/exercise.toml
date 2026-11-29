@@ -1,0 +1,11 @@
+id = "3.6-ex3"
+kind = "fix-the-bug"
+minutes = 10
+task = "Two bugs. First it doesn't compile. Then a rejected cue comes back as a confusing decode error; make 422 answers come back as `ApiError::Rejected` with the server's message."
+hints = ["E0277 \"the trait bound `NewCue: Serialize` is not satisfied\": `.json(cue)` serializes the cue. Add `Serialize` to its derive (and `use serde::Serialize`).", "Check the status before parsing: `if res.status() == StatusCode::UNPROCESSABLE_ENTITY { let p: Problem = res.json().await?; return Err(ApiError::Rejected(p.error)); }`. Then `res.error_for_status()?` for anything else unexpected, then parse `Created`."]
+
+[why]
+q = "Why did the 422 response become \"error decoding response body\"?"
+options = ["The server was broken", "The code parsed every response as `Created`; the 422 body has a different shape, so JSON decoding failed instead of reporting the real reason", "reqwest can't read 422", "Missing timeout"]
+answer = 1
+explain = "Every response needs a decision about its status before its body. The server's own message is the most useful error to show."

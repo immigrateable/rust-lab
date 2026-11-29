@@ -1,0 +1,12 @@
+id = "4.5-ex2"
+kind = "fill-the-gap"
+minutes = 8
+task = "Fill in the three `___` so `join_texts` makes exactly one allocation and `count_long` makes none."
+targets = ["wasm32-unknown-unknown"]
+hints = ["Size the String up front: `String::with_capacity(len)`.", "Count without building a Vec: `.count()`.", "Look at a text without copying it: `c.text.chars().count()` on a borrowed `&c.text`, so the closure takes `|c|` and reads `c.text`."]
+
+[why]
+q = "How did `join_texts` get down to exactly one allocation?"
+options = ["format! is free", "It computes the final length first and allocates once with `with_capacity`; every push then fits", "Strings never reallocate", "It reuses the input"]
+answer = 1
+explain = "Growing a String doubles its buffer repeatedly. Knowing the size up front avoids every regrow."

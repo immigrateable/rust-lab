@@ -1,0 +1,6 @@
+task = "`paint` wraps text in an ANSI color code, except with the `plain` feature, where it returns the text unchanged. Write it with cfg so the plain build contains no escape codes at all."
+required = ["cfg("]
+test_features = ["plain"]
+
+[features]
+plain = []

@@ -1,0 +1,11 @@
+id = "3.3-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines into `count_text_lines`: read line by line and count the lines that aren't blank. A read error (like invalid UTF-8) goes back to the caller."
+hints = ["`reader.lines()` yields `io::Result<String>`: unwrap each with `let line = line?;` first thing in the loop.", "The counter starts before the loop and `Ok(n)` comes after it."]
+
+[why]
+q = "Why is each item of `reader.lines()` an `io::Result<String>`?"
+options = ["To allow empty lines", "Reading can fail half way (a disk error, invalid UTF-8), so every line read is a separate fallible operation", "lines() is lazy", "Strings may be too long"]
+answer = 1
+explain = "The file is read as you go. Any read can fail, and `?` stops at the first failure."

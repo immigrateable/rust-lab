@@ -1,0 +1,6 @@
+task = "Export `durations_s`: for `start|end` lines in milliseconds, the durations in seconds as numbers JS gets in a Float64Array. Skip lines that don't parse."
+targets = ["wasm32-unknown-unknown"]
+required = ["wasm_bindgen"]
+
+[dependencies]
+wasm-bindgen = "=0.2.130"

@@ -1,0 +1,14 @@
+id = "4.4-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines into the wasm test `info_object` at the bottom of src/lib.rs: call `info`, turn the result into JSON text, and compare it. The check runs it in wasm."
+targets = ["wasm32-unknown-unknown"]
+wasm_tests = true
+required = ["{\"cueCount\":2,\"first\":\"a\"}"]
+hints = ["The test needs the JS value first: `let v = info(\"a\\n\\nb\").unwrap();`.", "`js_sys::JSON::stringify(&v)` gives a `JsString` inside a Result; `.unwrap().into()` makes it a Rust String to compare."]
+
+[why]
+q = "Why compare JSON text instead of `assert_eq!(v, expected_js_object)`?"
+options = ["Shorter", "JsValue `==` is JS `===`, so two separate objects are never equal even with the same fields", "assert_eq can't print JsValue", "JSON is faster"]
+answer = 1
+explain = "Deep equality needs a deep comparison. JSON text is the simplest for plain data."

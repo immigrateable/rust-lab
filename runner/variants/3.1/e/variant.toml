@@ -1,0 +1,2 @@
+task = "Expose a clean API over the private modules: `variant::Cue`, `variant::time::parse_ms`, and a `prelude` that brings both in with `use variant::prelude::*;`. Don't move the code out of its modules."
+required = ["pub mod prelude", "pub use"]

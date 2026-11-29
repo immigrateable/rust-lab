@@ -1,0 +1,5 @@
+task = "Write `matches`: does a URL match a Chrome match pattern like `https://*.example.com/watch*`?"
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

@@ -1,0 +1,11 @@
+id = "4.6-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Chrome refuses `ext/manifest.json`, and once it loads, the wasm won't compile. Fix both: make the background a V3 module worker, and allow WebAssembly in the extension's pages. Then let the YouTube content script load files from `pkg/`."
+hints = ["\"background.scripts requires manifest version of 2 or lower\": use `\"background\": { \"service_worker\": \"background.js\", \"type\": \"module\" }`.", "Add `\"content_security_policy\": { \"extension_pages\": \"script-src 'self' 'wasm-unsafe-eval'; object-src 'self'\" }`.", "`\"web_accessible_resources\": [{ \"resources\": [\"pkg/*\"], \"matches\": [\"https://www.youtube.com/*\"] }]` lets the content script `import(chrome.runtime.getURL('pkg/rustdub.js'))`."]
+
+[why]
+q = "Why doesn't MV3 allow wasm by default?"
+options = ["Wasm is unsafe", "The default CSP forbids compiling code from strings, and wasm compilation falls under it; 'wasm-unsafe-eval' allows wasm without allowing JS eval", "Chrome doesn't support wasm in extensions", "For size"]
+answer = 1
+explain = "The keyword is narrow on purpose: wasm yes, eval() still no."

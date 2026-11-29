@@ -1,0 +1,87 @@
+id = "4.7"
+title = "Messaging and chrome.storage"
+phase = 4
+week = 16
+prereqs = ["4.6"]
+try_reveal = "`chrome.storage.local.get` is asynchronous: it returns a Promise, not the data, so `stored.settings` is undefined. `await` it (inside an async function): `const stored = await chrome.storage.local.get('settings');`."
+
+[learn_check]
+q = "What does `await chrome.storage.local.get('settings')` resolve to?"
+options = ["The settings object", "An object with the requested keys: `{ settings: ... }`, or `{}` when nothing is stored", "A string", "undefined always"]
+answer = 1
+explain = "get takes keys and returns an object of key to value. Missing keys are simply absent, so merge with defaults."
+
+[[review]]
+q = "Content script to service worker, and back. Which calls?"
+options = ["postMessage", "`chrome.runtime.sendMessage(msg)` returns a Promise of the reply; the worker uses `chrome.runtime.onMessage.addListener`", "fetch", "localStorage"]
+answer = 1
+
+[[review]]
+q = "Why use `chrome.storage` instead of `localStorage` in an extension?"
+options = ["localStorage is faster", "The service worker has no localStorage; chrome.storage is shared by every part of the extension and fires onChanged events", "No difference", "chrome.storage is synchronous"]
+answer = 1
+
+[[review]]
+q = "What does an `onChanged` listener receive?"
+options = ["The new values", "`(changes, areaName)` with `changes[key] = { oldValue, newValue }`", "Nothing", "The whole storage"]
+answer = 1
+
+[[review]]
+q = "Why give every message a `type` field?"
+options = ["Chrome requires it", "One listener handles several kinds; the type picks the handler, like a tagged enum", "For speed", "For security"]
+answer = 1
+
+[[review]]
+q = "Stored settings came from an older version without the new `fontSize` key. Safe read?"
+options = ["Use them as is", "Merge over defaults: `{ ...DEFAULTS, ...stored.settings }`", "Delete storage", "Throw"]
+answer = 1
+
+[[prove_questions]]
+q = "An onChanged handler does `apply(changes.settings)` and the overlay gets `{oldValue, newValue}`. Fix?"
+options = ["Read storage again", "`apply(changes.settings.newValue)`, after checking `changes.settings` exists", "Ignore changes", "Use `changes[0]`"]
+answer = 1
+
+[[prove_questions]]
+q = "`const reply = chrome.runtime.sendMessage({type: 'textAt', ms}); show(reply.text);` shows undefined. Why?"
+options = ["The worker didn't reply", "sendMessage returns a Promise; `await` it first", "text is a number", "Messages are strings"]
+answer = 1
+
+[[prove_questions]]
+q = "A listener replies after `await storage.set(...)`. What must it return synchronously?"
+options = ["undefined", "`true`, to keep the reply channel open", "The Promise", "false"]
+answer = 1
+
+[[prove_questions]]
+q = "Messages arrive as JSON-like objects in Rust. Best type?"
+options = ["`serde_json::Value` everywhere", "`#[serde(tag = \"type\")] enum Msg { TextAt { ms: u32 }, Save { offset: i32 } }`", "A String", "A HashMap"]
+answer = 1
+
+[[prove_questions]]
+q = "chrome.storage.sync limits each item to about 8 KB. Storing a 50 KB subtitle file?"
+options = ["Impossible", "Use storage.local (bigger quota), or split into numbered chunks and join when reading", "Compress only", "Use cookies"]
+answer = 1
+
+[[prove_questions]]
+q = "A setting is changed 30 times while the user drags a slider. Saving each time is wasteful. Fix?"
+options = ["Save on unload only", "Throttle or debounce: save at most once per interval, keeping the latest value", "Save every 10th time", "Use sync storage"]
+answer = 1
+
+[[cards]]
+front = "Read settings with defaults?"
+back = "`const { settings } = await chrome.storage.local.get('settings'); const s = { ...DEFAULTS, ...settings };`"
+
+[[cards]]
+front = "Save and react?"
+back = "`await chrome.storage.local.set({ settings: s });` elsewhere: `chrome.storage.onChanged.addListener((changes, area) => changes.settings?.newValue ...)`."
+
+[[cards]]
+front = "Ask the worker?"
+back = "`const reply = await chrome.runtime.sendMessage({ type: 'textAt', ms });`"
+
+[[cards]]
+front = "Answer later?"
+back = "In onMessage: start the async work, call `reply(...)` when done, and `return true`."
+
+[[cards]]
+front = "Messages in Rust?"
+back = "`#[derive(Deserialize)] #[serde(tag = \"type\", rename_all = \"camelCase\")] enum Msg { ... }` and a `match`."

@@ -1,0 +1,13 @@
+id = "4.1-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines into the exported `impl Timer`: JS will call `new Timer(250)` and `timer.apply(1000)`. The check also builds it for wasm32."
+targets = ["wasm32-unknown-unknown"]
+required = ["wasm_bindgen(constructor)"]
+hints = ["`#[wasm_bindgen]` goes on the `impl` block too, or JS sees no methods.", "`#[wasm_bindgen(constructor)]` sits directly above `pub fn new`, which makes it JS's `new Timer(...)`."]
+
+[why]
+q = "Why does `apply` widen to i64 before adding?"
+options = ["wasm needs i64", "u32 + i32 doesn't type-check, and the sum may go below 0 or above u32::MAX; i64 holds every case before clamping", "To make it BigInt in JS", "Style"]
+answer = 1
+explain = "Mixed-sign arithmetic in a wider type, then clamp: no overflow panic, which in wasm would be a bare `unreachable` trap."

@@ -1,0 +1,11 @@
+id = "2.7-ex2"
+kind = "fill-the-gap"
+minutes = 10
+task = "The player's JavaScript sends and expects camelCase keys, leaves out `speaker` when there is none, and may omit `tags`. Fill in the three `___` so `Cue` matches that JSON exactly, then write `to_json` and `from_json`."
+hints = ["Key style for the whole struct: `#[serde(rename_all = \"camelCase\")]`.", "Leave None out: `#[serde(default, skip_serializing_if = \"Option::is_none\")]`. A missing `tags` becomes an empty Vec: `#[serde(default)]`.", "`to_json`: `serde_json::to_string(cue).unwrap()` is fine here, a Cue always serializes. `from_json`: `serde_json::from_str(json)`."]
+
+[why]
+q = "Why can `to_json` unwrap but `from_json` must return a Result?"
+options = ["Both could unwrap", "Turning a plain struct with string keys into JSON can't fail; reading text from outside can", "unwrap is faster", "serde forbids Results on output"]
+answer = 1
+explain = "Unwrap only where failure is impossible. Input from another program is the classic place for a Result."

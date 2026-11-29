@@ -1,0 +1,12 @@
+id = "3.3-ex4"
+kind = "mixed"
+minutes = 18
+task = "Write `summarize`: count the cues in each `.srt` file of a folder and write `summary.tsv`. Every I/O error comes back as a `SummaryError` naming the path that failed; give it `Display` and `Error`."
+interleaves = "1.5"
+hints = ["Errors with context (1.5): a small helper `fn at(path: &Path) -> impl Fn(io::Error) -> SummaryError + '_` lets you write `fs::read_dir(dir).map_err(at(dir))?`.", "Count cues as blocks: a cue starts at a non-blank line that follows a blank line (or the start). Sort the .srt paths before writing; use `file_name()` for the name column.", "Create the folder with `fs::create_dir_all(out_dir)` and write the whole text with `fs::write(out_dir.join(\"summary.tsv\"), text)`, mapping both errors to `at(out_dir)` and `at(&file)`."]
+
+[why]
+q = "Why keep the `PathBuf` inside the error instead of only the `io::Error`?"
+options = ["io::Error can't be stored", "\"No such file or directory\" alone doesn't say which of many files failed; the path makes the message useful", "Paths are needed to retry", "Display requires it"]
+answer = 1
+explain = "io::Error carries the OS reason but never the path. Context is the caller's job."

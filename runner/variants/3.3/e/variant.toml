@@ -1,0 +1,2 @@
+task = "Write `number_lines`: copy every line from a reader to a writer as `<n>: <line>`, numbered from 1, and return how many lines were written. Errors from either side come back."
+banned = ["read_to_string", "String::from_utf8"]

@@ -1,0 +1,12 @@
+id = "4.7-ex4"
+kind = "mixed"
+minutes = 15
+task = "Write the Rust half of the protocol: `handle` reads one JSON message, updates the state, and returns the JSON reply. Model messages as a tagged enum with serde (2.7)."
+interleaves = "2.7"
+hints = ["serde (2.7): `#[derive(Deserialize)] #[serde(tag = \"type\", rename_all = \"camelCase\")] enum Msg { TextAt { ms: u32 }, SetOffset { ms: i32 }, GetState }`.", "Build replies with `serde_json::json!` to get exactly the shapes in the doc comment; `.to_string()` at the end.", "Offsets: the cue time is `ms.saturating_add_signed(-offset_ms)`; a bad message becomes `{\"error\": \"<serde message>\"}`."]
+
+[why]
+q = "Why parse messages into an enum instead of reading `msg[\"type\"]` from a Value?"
+options = ["Values can't be read", "Each variant carries exactly its fields with types; unknown types and missing fields fail in one place, and the match covers every case", "It's shorter", "serde_json requires it"]
+answer = 1
+explain = "A tagged enum is the Rust shape of a JS message protocol."

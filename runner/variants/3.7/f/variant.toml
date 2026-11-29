@@ -1,0 +1,6 @@
+task = "Write `LevelCounter`, a `tracing_subscriber` Layer that counts events per level, and `count_levels`, which runs a closure with it installed and returns the counts."
+required = ["impl<S", "on_event"]
+
+[dependencies]
+tracing = "0.1"
+tracing-subscriber = "0.3"

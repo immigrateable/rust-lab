@@ -1,0 +1,14 @@
+id = "4.4-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "The code is right; its wasm tests are broken. First they don't compile for wasm32. Then `uppercases` fails although the output looks right. Fix the tests, not `speaker`."
+targets = ["wasm32-unknown-unknown"]
+wasm_tests = true
+required = ["fn uppercases", "fn needs_a_name"]
+hints = ["Only the wasm build fails: the test module uses `#[wasm_bindgen_test]` without bringing it in. Add `use wasm_bindgen_test::wasm_bindgen_test;` inside the module.", "`assert_eq!` on two JsValues compares with JS `===`, so two objects are never equal. Compare `JSON.stringify` text: `String::from(js_sys::JSON::stringify(&out).unwrap())`."]
+
+[why]
+q = "Why did `assert_eq!(out, expected)` fail for identical-looking objects?"
+options = ["Different key order", "`out` and `expected` are two different JS objects; JsValue equality is identity (`===`)", "Uppercase bug", "JsValue can't be compared at all"]
+answer = 1
+explain = "Same as `{} === {}` in JavaScript: false. Compare serialized forms or fields."

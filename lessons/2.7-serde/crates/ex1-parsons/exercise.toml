@@ -1,0 +1,11 @@
+id = "2.7-ex1"
+kind = "parsons"
+minutes = 8
+task = "Arrange the lines into `load`: read the JSON into `Settings`, tidy the language code, give a zero font size the default 16, and hand back the result. A parse error goes back to the caller with `?`."
+hints = ["`from_str` comes first and needs a type: `let mut s: Settings = ...`. It's `mut` because the next lines change it.", "`Ok(s)` is last: the function returns a Result."]
+
+[why]
+q = "Why does `load` return `Result<Settings, serde_json::Error>` and not just Settings?"
+options = ["serde requires it", "The text may not be valid JSON or the right shape; the caller decides what to do with that error", "Results are faster", "To allow `mut`"]
+answer = 1
+explain = "Parsing outside data can fail. `?` passes serde's error up unchanged, with its line and column."

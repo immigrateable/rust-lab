@@ -1,0 +1,87 @@
+id = "4.1"
+title = "WebAssembly with wasm-bindgen"
+phase = 4
+week = 13
+prereqs = ["3.8"]
+try_reveal = "Only some types can cross into JavaScript: numbers, `bool`, `String`/`&str`, `Vec` of numbers, `Option` of those, and types marked `#[wasm_bindgen]`. A plain `Cue` isn't one (E0277 about `WasmDescribe`/`IntoWasmAbi`). Put `#[wasm_bindgen]` on the struct too (its fields must cross as well), or send it as JSON-like data with serde-wasm-bindgen (next skill)."
+
+[learn_check]
+q = "What does `crate-type = [\"cdylib\", \"rlib\"]` give you?"
+options = ["Two copies of the code", "`cdylib`: a .wasm file for the browser; `rlib`: a normal Rust library, so native tests and other crates can use it", "Faster builds", "Nothing for wasm"]
+answer = 1
+explain = "wasm-pack needs the cdylib; `cargo test` on your machine needs the rlib."
+
+[[review]]
+q = "How do you make a Rust function callable from JavaScript?"
+options = ["`pub extern fn`", "`#[wasm_bindgen] pub fn ...` in a crate built for wasm32", "`#[export]`", "Any pub fn is exported"]
+answer = 1
+
+[[review]]
+q = "`#[wasm_bindgen(js_name = cueCount)] pub fn cue_count(...)`. What does JS call it?"
+options = ["cue_count", "cueCount", "CueCount", "It can't be renamed"]
+answer = 1
+
+[[review]]
+q = "A `#[wasm_bindgen] pub struct Timer` with `#[wasm_bindgen(constructor)] pub fn new(..)`. In JS?"
+options = ["`Timer.new(...)`", "`new Timer(...)`", "`Timer(...)`", "`createTimer(...)`"]
+answer = 1
+
+[[review]]
+q = "Why can't an exported function return `&str`?"
+options = ["Strings can't cross", "JS can't hold a borrow into Rust memory; return an owned `String`, which is copied into a JS string", "Only numbers cross", "It can"]
+answer = 1
+
+[[review]]
+q = "What does `wasm-pack build --target web` produce?"
+options = ["An .exe", "A `pkg/` folder with the .wasm and a JS module that loads it (`import init, { f } from './pkg/x.js'`)", "A Chrome extension", "Only TypeScript types"]
+answer = 1
+
+[[prove_questions]]
+q = "error: cannot return a borrowed ref with #[wasm_bindgen], on `pub fn first_text(&self) -> Option<&str>`. Fix?"
+options = ["Add a lifetime", "Return `Option<String>` (`.map(str::to_string)`)", "Return `*const u8`", "Remove the attribute from the impl"]
+answer = 1
+
+[[prove_questions]]
+q = "In wasm, an integer overflow panic shows up in the browser as?"
+options = ["A JS exception with your message by default", "`RuntimeError: unreachable` unless you install a panic hook (console_error_panic_hook) to log the message", "Nothing", "A silent wrong number"]
+answer = 1
+
+[[prove_questions]]
+q = "An exported constructor may fail. Which signature works?"
+options = ["`pub fn new(text: &str) -> Option<Track>` only", "`#[wasm_bindgen(constructor)] pub fn new(text: &str) -> Result<Track, String>`: Err becomes a thrown JS error", "Panics only", "Constructors can't fail"]
+answer = 1
+
+[[prove_questions]]
+q = "A Rust `i64` parameter arrives in JS as?"
+options = ["number", "BigInt; prefer i32/u32/f64 for values JS code passes as plain numbers", "string", "It can't cross"]
+answer = 1
+
+[[prove_questions]]
+q = "`#[wasm_bindgen] pub enum Format { Srt, Vtt }`. What can JS do with it?"
+options = ["Nothing", "Use `Format.Srt` / `Format.Vtt` values (numbers) and pass or receive them", "Call methods on it", "Match on strings"]
+answer = 1
+
+[[prove_questions]]
+q = "How do you test exported functions that use only plain types?"
+options = ["Only in a browser", "With normal `cargo test`: the rlib runs natively; build for wasm32 to check the exports compile", "You can't", "wasm-pack test only"]
+answer = 1
+
+[[cards]]
+front = "Library for the browser?"
+back = "`crate-type = [\"cdylib\", \"rlib\"]`, `wasm-bindgen`, `#[wasm_bindgen] pub fn ...`, `wasm-pack build --target web`."
+
+[[cards]]
+front = "Types that cross directly?"
+back = "Numbers, bool, `&str`/`String` (in), `String` (out), `Vec<u8>`/`Vec<u32>`/`Vec<f64>`, `Option` of those, `#[wasm_bindgen]` structs and C-like enums."
+
+[[cards]]
+front = "Exported class?"
+back = "`#[wasm_bindgen] pub struct T`, `#[wasm_bindgen] impl T { #[wasm_bindgen(constructor)] pub fn new() -> T ... }`"
+
+[[cards]]
+front = "JS names?"
+back = "`#[wasm_bindgen(js_name = cueCount)]`, getters `#[wasm_bindgen(getter)]`, setters `#[wasm_bindgen(setter)]`."
+
+[[cards]]
+front = "Errors to JS?"
+back = "Return `Result<T, String>` (or `JsError`): Err becomes a thrown exception in JS."

@@ -1,0 +1,5 @@
+task = "Write `host_permissions`: from page URLs, the match patterns an extension needs: one `<scheme>://<host>/*` per distinct origin, sorted. Skip anything that isn't http or https."
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

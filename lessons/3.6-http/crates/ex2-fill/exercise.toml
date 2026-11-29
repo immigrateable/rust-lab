@@ -1,0 +1,11 @@
+id = "3.6-ex2"
+kind = "fill-the-gap"
+minutes = 8
+task = "Fill in the three `___`: reqwest errors convert into `ApiError` by themselves, the status becomes a number to match on, and any other status becomes `ApiError::Status`."
+hints = ["thiserror attribute that writes `impl From<reqwest::Error> for ApiError`: `#[from]`.", "`res.status()` is a `StatusCode`; `.as_u16()` gives the number for the match.", "The catch-all arm: `code => Err(ApiError::Status(code))`."]
+
+[why]
+q = "What lets `.send().await?` compile in a function returning `Result<Track, ApiError>`?"
+options = ["Nothing special", "`#[from]` generated `From<reqwest::Error> for ApiError`, and `?` calls it", "reqwest returns ApiError", "async functions convert errors"]
+answer = 1
+explain = "`?` converts the error with `From` before returning it."

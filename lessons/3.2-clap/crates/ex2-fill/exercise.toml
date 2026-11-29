@@ -1,0 +1,11 @@
+id = "3.2-ex2"
+kind = "fill-the-gap"
+minutes = 8
+task = "Fill in the three `___` so the arguments behave as the doc comments say: `--to` takes `srt` or `vtt` and defaults to vtt, `--output` is optional, and `-v`/`--verbose` is a flag."
+hints = ["A ValueEnum with a default: `#[arg(short, long, value_enum, default_value_t = Format::Vtt)]`.", "Optional value: `Option<String>`.", "`-v` and `--verbose`: `#[arg(short, long)]` on a `bool` field."]
+
+[why]
+q = "Why `default_value_t = Format::Vtt` and not `default_value = \"vtt\"`?"
+options = ["Only `_t` works with enums", "`default_value_t` takes a typed Rust value, checked by the compiler; `default_value` is a string clap parses at run time. Both can work here", "`default_value` is deprecated", "`_t` means test"]
+answer = 1
+explain = "The `_t` form can't hold a typo that only shows up when someone runs the program."

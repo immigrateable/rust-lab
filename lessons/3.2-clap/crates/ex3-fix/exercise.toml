@@ -1,0 +1,11 @@
+id = "3.2-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Two bugs, both found at run time. First every test panics while clap checks the definition. Then a negative offset is rejected. Keep `-o` for `--output` and `--offset` long."
+hints = ["\"Short option names must be unique ... '-o' is in use by both 'offset' and 'output'\": `#[arg(short)]` takes the field's first letter. Give offset its own: `#[arg(short = 'b', long)]`.", "`--offset -500` fails with \"unexpected argument '-5'\": clap thinks `-500` is a flag. Add `allow_negative_numbers = true` to offset's `#[arg(...)]`."]
+
+[why]
+q = "Why did the duplicate `-o` compile but panic?"
+options = ["clap has a bug", "Arguments are built at run time from the derive; clap checks the whole definition on first use in debug builds and panics on conflicts", "Rust allows duplicate letters", "It only fails on Windows"]
+answer = 1
+explain = "The derive generates code, not types, for the definition. `Cli::command().debug_assert()` in a test finds such mistakes early."

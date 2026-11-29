@@ -1,0 +1,12 @@
+[package]
+name = "try-wasmtest"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-test = "0.3"
+
+[dev-dependencies]
+testkit = { path = "../../../../testkit" }

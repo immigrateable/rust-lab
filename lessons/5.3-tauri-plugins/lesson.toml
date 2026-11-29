@@ -1,0 +1,87 @@
+id = "5.3"
+title = "Plugins, file access and permissions"
+phase = 5
+week = 18
+prereqs = ["5.2"]
+try_reveal = "`Path::join` with an absolute path throws the base away: `\"/library\".join(\"/etc/passwd\")` is `/etc/passwd`, and `..` parts walk out of the folder too. A command that takes a file name from the frontend must reject absolute paths and `..` before joining, so the frontend (or anything injected into it) can only reach the files you meant."
+
+[learn_check]
+q = "In Tauri 2, what decides whether a window may call the dialog plugin's `open` command?"
+options = ["Nothing, plugins are open to all", "A capability file (`src-tauri/capabilities/*.json`) that grants permissions like `dialog:allow-open` to that window", "tauri.conf.json `allowlist`", "The plugin's own code"]
+answer = 1
+explain = "Capabilities list, per window, which plugin commands and scopes are allowed. Anything not granted is refused."
+
+[[review]]
+q = "How do you add an official plugin like dialog?"
+options = ["Copy its code", "Add the crate (`tauri-plugin-dialog`), call `.plugin(tauri_plugin_dialog::init())`, grant `dialog:default` (or narrower) in a capability, and use its JS API", "Only JS", "Enable it in Cargo features of tauri"]
+answer = 1
+
+[[review]]
+q = "JS calls a command `count` from your plugin named `subs`. What's the command's full name?"
+options = ["`count`", "`plugin:subs|count`", "`subs.count`", "`subs::count`"]
+answer = 1
+
+[[review]]
+q = "Why reject `..` in a file name from the frontend?"
+options = ["Style", "`library/../../secret` leaves the library folder: a path traversal that could read or overwrite any file the app can", "It's slow", "Windows can't handle it"]
+answer = 1
+
+[[review]]
+q = "What is a scope in a permission?"
+options = ["A Rust module", "The allowed set of things (paths, URLs) a permission covers, e.g. fs read only under `$APPDATA/subs/*`", "A JS variable", "A window label"]
+answer = 1
+
+[[review]]
+q = "Where should the app keep its own files?"
+options = ["Next to the executable", "In the app data folder: `app.path().app_data_dir()?`, which is per user and writable", "In /tmp", "In the frontend"]
+answer = 1
+
+[[prove_questions]]
+q = "A save command does `base.join(name)` with `name` from JS. Which input escapes the library?"
+options = ["`notes.srt`", "`../../.ssh/config` or an absolute path like `/etc/hosts`", "`a b.srt`", "`NOTES.SRT`"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0277]: `?` couldn't convert the error to `String`, on `fs::read_to_string(p)?` in a command returning `Result<String, String>`. Fix?"
+options = ["unwrap", "`fs::read_to_string(p).map_err(|e| e.to_string())?`", "Return io::Result", "Make it async"]
+answer = 1
+
+[[prove_questions]]
+q = "A symlink `library/link` points to `/etc`. `library/link/passwd` has no `..`. Safe?"
+options = ["Yes", "No: canonicalize the joined path and check it still starts with the canonical base", "Only on Windows", "Symlinks can't be followed"]
+answer = 1
+
+[[prove_questions]]
+q = "Which permission entry grants the dialog's open command?"
+options = ["`\"dialog\"`", "`\"dialog:allow-open\"`", "`\"plugin:dialog|open\"`", "`\"open\"`"]
+answer = 1
+
+[[prove_questions]]
+q = "Your plugin keeps a counter. Where is it set up?"
+options = ["In every command", "In the plugin builder's `.setup(|app, _api| { app.manage(Counter::default()); Ok(()) })`", "In main.rs", "In JS"]
+answer = 1
+
+[[prove_questions]]
+q = "Least privilege for a subtitle editor's capability:"
+options = ["`fs:default` plus `**` scope", "Only what it needs: `core:default`, `dialog:allow-open`, `dialog:allow-save`, and your own commands", "Every plugin's default", "None"]
+answer = 1
+
+[[cards]]
+front = "Capability file?"
+back = "`{ \"identifier\": \"default\", \"windows\": [\"main\"], \"permissions\": [\"core:default\", \"dialog:allow-open\"] }` in src-tauri/capabilities/."
+
+[[cards]]
+front = "Use a plugin?"
+back = "Crate + `.plugin(tauri_plugin_x::init())` + permission in a capability + its JS package."
+
+[[cards]]
+front = "Your own plugin?"
+back = "`tauri::plugin::Builder::new(\"subs\").invoke_handler(generate_handler![...]).setup(...).build()`; JS: `invoke('plugin:subs|cmd')`."
+
+[[cards]]
+front = "Safe file name from JS?"
+back = "Reject absolute paths and `..` components, then `base.join(name)`; canonicalize and check `starts_with(base)` to catch symlinks."
+
+[[cards]]
+front = "App's own folder?"
+back = "`use tauri::Manager; let dir = app.path().app_data_dir()?;`"

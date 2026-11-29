@@ -1,0 +1,6 @@
+task = "Make `Cue` serialize to exactly the JSON in the tests and read it back: short keys, no `cached_width`, and `lang` left out when it's \"en\". Add the serde attributes and write `to_json` and `from_json`."
+banned = ["Value", "format!", "replace("]
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

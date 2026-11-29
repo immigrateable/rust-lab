@@ -1,0 +1,4 @@
+task = "Write `with_limit`: run `fetch(name)` but give up after `limit_ms`, returning a `TimedOut` error that says how long it waited."
+
+[dependencies]
+tokio = '{ version = "1", features = ["full", "test-util"] }'

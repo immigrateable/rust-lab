@@ -1,0 +1,12 @@
+id = "4.3-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines into `line_label` and `make_line`: label a line with its speaker, then create a div, give it the class `rustdub-line`, put the label in it, and return it. The label comes from `line_label`, which is tested natively; the DOM part is checked by building for wasm32."
+targets = ["wasm32-unknown-unknown"]
+hints = ["`create_element` can fail (it's a JS call), so it's first and has `?`.", "Return `Ok(el)` last; `line_label(speaker, text)` gives what goes into `set_text_content`."]
+
+[why]
+q = "Why is `line_label` a separate function instead of being inlined in `make_line`?"
+options = ["Style", "It's plain Rust, so `cargo test` can check it; `make_line` needs a real document and can't run natively", "web-sys requires it", "It's faster"]
+answer = 1
+explain = "Pull every decision out of DOM code into functions you can test."

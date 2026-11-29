@@ -1,0 +1,1 @@
+task = "Groups form a tree: parents own their children with `Rc`, children point back with `Weak`. Write `new`, `adopt`, `parent_name`, `path` and `child_names`."

@@ -1,0 +1,6 @@
+task = "Write two versions of `count_words` and `IMPL`: the default build uses `split_ascii_whitespace`; with the `fast` feature, walk the bytes yourself without allocating. Both must give the same counts."
+required = ["cfg(feature = \"fast\")"]
+test_features = ["fast"]
+
+[features]
+fast = []

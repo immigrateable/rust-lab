@@ -1,0 +1,5 @@
+task = "Write `changes`: compare old and new settings objects and produce what `chrome.storage.onChanged` would report: only keys whose value changed, each with oldValue and newValue (missing on the side where the key is absent)."
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

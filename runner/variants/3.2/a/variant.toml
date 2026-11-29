@@ -1,0 +1,4 @@
+task = "Turn `Args` into a clap parser whose options match the doc comments, and write `parse`."
+
+[dependencies]
+clap = '{ version = "4", features = ["derive"] }'

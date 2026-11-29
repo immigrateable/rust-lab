@@ -1,0 +1,4 @@
+task = "Write `parse_duration` and use it as the value parser for `--delay` and `--gap`, so `1.5s`, `500ms` and `2m` become milliseconds and anything else is a clap error."
+
+[dependencies]
+clap = '{ version = "4", features = ["derive"] }'

@@ -1,0 +1,11 @@
+id = "3.7-ex2"
+kind = "fill-the-gap"
+minutes = 6
+task = "Fill in the three `___`: the path is recorded with its Display form, the offset with its Debug form, and the second event is at debug level."
+hints = ["Display form: a `%` before the value, `path = %path.display()`.", "Debug form: `?`, as in `offset = ?offset` (an `Option` has no Display).", "The level is the macro's name: `debug!(...)`."]
+
+[why]
+q = "Why `offset = ?offset` and not `offset = %offset`?"
+options = ["Style", "`Option<i64>` implements Debug but not Display, so only `?` compiles", "`%` hides None", "`?` is shorter"]
+answer = 1
+explain = "`%` needs Display, `?` needs Debug. Paths need `.display()` because they aren't always valid text."

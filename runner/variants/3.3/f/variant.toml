@@ -1,0 +1,2 @@
+task = "Write `merge_sorted`: two files whose lines are already sorted go into one sorted output file. Stream them: read line by line, never a whole file at once."
+banned = ["read_to_string", "read_to_end", ".sort", "collect"]

@@ -1,0 +1,11 @@
+id = "5.2-ex1"
+kind = "parsons"
+minutes = 5
+task = "Arrange the lines into `add_note`: lock the shared notes, add the text, return the new count. The test calls it several times and sees the count grow."
+hints = ["Lock first: `notes.0.lock().unwrap()` gives a guard you can push to.", "The guard must be `mut` to push; return `list.len()` last."]
+
+[why]
+q = "Why does the count grow across separate invoke calls?"
+options = ["JS remembers it", "The Notes value is managed once by the app; every command call gets a reference to the same one", "Each call makes a copy", "Tauri saves it to disk"]
+answer = 1
+explain = "Managed state lives as long as the app. Commands borrow it; they don't own it."

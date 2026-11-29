@@ -51,12 +51,16 @@ fn try_step(root: &Path, cat: &Catalog, id: &str) -> Result<(), String> {
     let l = cat
         .lesson(id)
         .ok_or_else(|| format!("No skill `{id}`. Skill ids look like 1.2."))?;
+    let pkg = l
+        .try_pkg
+        .as_deref()
+        .ok_or_else(|| format!("{id} is a project: it has no Try."))?;
     println!(
         "Try {id} {}\nRead the error and guess the fix; the page tells you if you were right.",
         l.meta.title
     );
     println!("File: {}\n", rel(root, &l.try_dir.join("src/main.rs")));
-    let (_, out) = check::cargo(root, &["run", "-q", "-p", &l.try_pkg]);
+    let (_, out) = check::cargo(root, &["run", "-q", "-p", pkg]);
     println!("{}", check::first_failure(&out));
     Ok(())
 }
@@ -97,14 +101,28 @@ fn make_crate(dir: &Path, name: &str, v: &Variant) -> Result<(), String> {
     fs::create_dir_all(dir.join("src")).map_err(err)?;
     // lib first: a Cargo.toml without its lib would break every cargo command in the workspace
     check::copy_fresh(lib, &dir.join("src/lib.rs")).map_err(err)?;
+    let features = &v.meta.testkit_features;
     let toml = format!(
-        "[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2024\"\npublish = false\n\n# Standalone: not a member of the course workspace.\n[workspace]\n\n# Fixed lib name so hidden tests can `use variant::...`.\n[lib]\nname = \"variant\"\n\n[dev-dependencies]\ntestkit = {{ path = \"{testkit}\" }}\n"
+        "[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2024\"\npublish = false\n\n# Standalone: not a member of the course workspace.\n[workspace]\n\n# Fixed lib name so hidden tests can `use variant::...`.\n[lib]\nname = \"variant\"\n\n[dev-dependencies]\ntestkit = {{ path = \"{testkit}\", features = {features:?} }}\n"
     );
     let mut toml = toml;
     if !v.meta.dependencies.is_empty() {
         toml.push_str("\n[dependencies]\n");
         for (krate, version) in &v.meta.dependencies {
-            toml.push_str(&format!("{krate} = \"{version}\"\n"));
+            // A value like `{ version = "1", features = ["derive"] }` is written as is.
+            let spec = if version.starts_with('{') {
+                version.clone()
+            } else {
+                format!("\"{version}\"")
+            };
+            toml.push_str(&format!("{krate} = {spec}\n"));
+        }
+    }
+    if !v.meta.features.is_empty() {
+        toml.push_str("\n[features]\n");
+        for (name, enables) in &v.meta.features {
+            let list: Vec<String> = enables.iter().map(|e| format!("{e:?}")).collect();
+            toml.push_str(&format!("{name} = [{}]\n", list.join(", ")));
         }
     }
     fs::write(dir.join("Cargo.toml"), toml).map_err(err)?;
@@ -137,6 +155,7 @@ fn check_variant(root: &Path, work_dir: &Path, v: &Variant) -> Result<Verdict, S
             required: &v.meta.required,
             test_features: &v.meta.test_features,
             mutants_min: v.meta.mutants_min,
+            targets: &v.meta.targets,
         },
     ))
 }
@@ -165,6 +184,7 @@ fn check_exercise(root: &Path, ex: &Exercise) -> Verdict {
             required: &ex.meta.required,
             test_features: &ex.meta.test_features,
             mutants_min: ex.meta.mutants_min,
+            targets: &ex.meta.targets,
         },
     )
 }
@@ -341,11 +361,51 @@ fn doctor(root: &Path) -> Result<(), String> {
             out.lines().next().unwrap_or("").trim()
         );
     }
+    later_tools();
     if ok {
         println!("PASS setup  code: {}", pass_code("setup"));
         Ok(())
     } else {
         Err("Fix the ✗ items: rustup component add clippy rustfmt".into())
+    }
+}
+
+/// Tools only phase 4 needs. Shown for information; they don't affect the setup pass.
+fn later_tools() {
+    let run = |cmd: &str, args: &[&str]| {
+        std::process::Command::new(cmd)
+            .args(args)
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+    };
+    let wasm = run("rustup", &["target", "list", "--installed"])
+        .is_some_and(|t| t.contains("wasm32-unknown-unknown"));
+    let tools = [
+        (
+            "wasm32 target",
+            wasm,
+            "rustup target add wasm32-unknown-unknown",
+        ),
+        (
+            "wasm-bindgen-test-runner",
+            run("wasm-bindgen-test-runner", &["--version"]).is_some(),
+            "cargo install wasm-bindgen-cli --version 0.2.130 --locked",
+        ),
+        (
+            "node",
+            run("node", &["--version"]).is_some(),
+            "install Node.js 20 or later",
+        ),
+    ];
+    println!("\nFor phase 4 (Rust in the browser), not needed before:");
+    for (name, good, fix) in tools {
+        if good {
+            println!("  ✓ {name}");
+        } else {
+            println!("  ✗ {name}: {fix}");
+        }
     }
 }
 
@@ -380,19 +440,22 @@ fn verify(root: &Path, cat: &Catalog) -> Result<(), String> {
     }
     for l in &cat.lessons {
         let id = &l.meta.id;
-        if l.meta.cards.len() != 5 {
-            bad.push(format!(
-                "{id}: needs 5 flashcards, has {}",
-                l.meta.cards.len()
-            ));
-        }
-        if l.variants.len() < 3 {
-            bad.push(format!("{id}: needs 3 variants, has {}", l.variants.len()));
-        }
-        let (ok, _) = check::cargo(root, &["run", "-q", "-p", &l.try_pkg]);
-        println!("{} {id} try fails as intended", if ok { "✗" } else { "✓" });
-        if ok {
-            bad.push(format!("{id} try: runs cleanly but should fail"));
+        // A project is only its milestones: no cards, variants or Try.
+        if let Some(try_pkg) = &l.try_pkg {
+            if l.meta.cards.len() != 5 {
+                bad.push(format!(
+                    "{id}: needs 5 flashcards, has {}",
+                    l.meta.cards.len()
+                ));
+            }
+            if l.variants.len() < 3 {
+                bad.push(format!("{id}: needs 3 variants, has {}", l.variants.len()));
+            }
+            let (ok, _) = check::cargo(root, &["run", "-q", "-p", try_pkg]);
+            println!("{} {id} try fails as intended", if ok { "✗" } else { "✓" });
+            if ok {
+                bad.push(format!("{id} try: runs cleanly but should fail"));
+            }
         }
         for ex in &l.exercises {
             let stub_fails = matches!(check_exercise(root, ex), Verdict::Fail { .. });
@@ -401,25 +464,34 @@ fn verify(root: &Path, cat: &Catalog) -> Result<(), String> {
                 bad.push(format!("{}: no solution in runner/solutions", ex.meta.id));
                 continue;
             }
-            let originals: Vec<(PathBuf, Option<Vec<u8>>)> = files
+            // Swap in the required exercises' solutions and this one's; put every original back
+            // afterwards, even when a swap fails half way.
+            let mut originals = Vec::new();
+            let swapped = ex
+                .meta
+                .requires
                 .iter()
-                .map(|(dest, _)| (ex.dir.join(dest), fs::read(ex.dir.join(dest)).ok()))
-                .collect();
-            for (dest, src) in &files {
-                let to = ex.dir.join(dest);
-                if let Some(parent) = to.parent() {
-                    fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-                }
-                check::copy_fresh(src, &to).map_err(|e| e.to_string())?;
-            }
-            let sol_verdict = check_exercise(root, ex);
-            for (path, original) in originals {
+                .try_for_each(|dep| {
+                    let (_, d) = cat
+                        .exercise(dep)
+                        .ok_or_else(|| format!("{}: requires unknown {dep}", ex.meta.id))?;
+                    swap_in(&d.dir, &solution_files(root, d), &mut originals)
+                })
+                .and_then(|()| swap_in(&ex.dir, &files, &mut originals));
+            let sol_verdict = swapped.is_ok().then(|| check_exercise(root, ex));
+            for (path, original) in originals.into_iter().rev() {
                 match original {
                     Some(bytes) => fs::write(&path, bytes).map_err(|e| e.to_string())?,
                     None => fs::remove_file(&path).map_err(|e| e.to_string())?,
                 }
             }
-            report(&mut bad, &ex.meta.id, stub_fails, sol_verdict);
+            swapped?;
+            report(
+                &mut bad,
+                &ex.meta.id,
+                stub_fails,
+                sol_verdict.expect("swapped"),
+            );
         }
         for v in &l.variants {
             let name = format!("verify-{}-{}", id.replace('.', "-"), v.name);
@@ -448,6 +520,29 @@ fn verify(root: &Path, cat: &Catalog) -> Result<(), String> {
             bad.join("\n  ")
         ))
     }
+}
+
+/// A file and its content before `swap_in` (None: it didn't exist).
+type Original = (PathBuf, Option<Vec<u8>>);
+
+/// Copies solution files into `dir`, recording in `originals` what to put back (each path
+/// once, so a file swapped twice still gets its first content back).
+fn swap_in(
+    dir: &Path,
+    files: &[(PathBuf, PathBuf)],
+    originals: &mut Vec<Original>,
+) -> Result<(), String> {
+    for (dest, src) in files {
+        let to = dir.join(dest);
+        if !originals.iter().any(|(p, _)| *p == to) {
+            originals.push((to.clone(), fs::read(&to).ok()));
+        }
+        if let Some(parent) = to.parent() {
+            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        check::copy_fresh(src, &to).map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }
 
 /// Solution files as (path inside the crate, source). Either `runner/solutions/<pkg>.rs`

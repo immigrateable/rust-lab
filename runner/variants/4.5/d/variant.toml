@@ -1,0 +1,5 @@
+task = "Write `sum_times`: add up every whole number in a comma-separated list, skipping bad entries. No allocation."
+targets = ["wasm32-unknown-unknown"]
+
+[dependencies]
+wasm-bindgen = "=0.2.130"

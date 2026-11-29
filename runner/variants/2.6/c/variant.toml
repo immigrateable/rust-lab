@@ -1,0 +1,2 @@
+task = "Write `assign`: one `Line` per input line, where every line by the same speaker shares one allocation of the name. The tests check the sharing."
+required = ["Rc"]

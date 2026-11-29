@@ -1,0 +1,12 @@
+id = "3.6-ex4"
+kind = "mixed"
+minutes = 18
+task = "Write `fetch_many`: get several tracks at the same time with one shared client that gives up on any request after 1 second. Each id gets its own Result, in input order; a slow server is a `Timeout`, not a generic network error."
+interleaves = "3.5"
+hints = ["One client for all: `Client::builder().timeout(Duration::from_secs(1)).build()`. Map its error into `FetchError::Network`.", "Concurrency (3.5): spawn one task per id with a clone of the client (`Client` is cheap to clone) and a clone of `base`, collect the JoinHandles, then await them in order.", "Classify: `.map_err(|e| if e.is_timeout() { FetchError::Timeout } else { FetchError::Network(e) })`; 404 is `NotFound`."]
+
+[why]
+q = "Why clone the `Client` into each task instead of making a new one?"
+options = ["Clients can't be shared", "A clone shares the same connection pool and settings; it's a cheap handle, like an Arc", "Tasks need owned data, so a new client is required", "Clones are slower but safer"]
+answer = 1
+explain = "`Client` is an Arc inside. Cloning it is how you share one client between tasks."

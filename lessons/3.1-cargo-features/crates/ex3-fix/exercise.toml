@@ -1,0 +1,12 @@
+id = "3.1-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Two bugs. The default build doesn't compile; fix `summary` so it works with and without the `json` feature. Then the build with `--features json` fails; find out why."
+test_features = ["json"]
+hints = ["E0425 `to_json` not found: `summary` calls a feature-only function in every build. Gate just that part: `#[cfg(feature = \"json\")] let out = format!(\"{out}\\n{}\", to_json(cues));` before returning `out`.", "With `--features json` the function is still missing: look at its cfg. clippy also warns: unexpected `cfg` condition value `jsn`. The feature is called `json`."]
+
+[why]
+q = "Why did the typo `jsn` compile at all?"
+options = ["Rust accepts any word", "A cfg with an unknown feature is simply false, so the item disappears; only a lint warns about it", "jsn is a real feature", "Cargo fixed it"]
+answer = 1
+explain = "cfg conditions are checked against the declared features only by the `unexpected_cfgs` lint. That's why the check runs clippy with warnings as errors."

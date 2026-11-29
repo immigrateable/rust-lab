@@ -1,0 +1,12 @@
+id = "4.1-ex2"
+kind = "fill-the-gap"
+minutes = 8
+task = "Fill in the three `___` so JavaScript can `import { cueCount, starts }` from the built package. The check builds for wasm32 and runs the logic natively."
+targets = ["wasm32-unknown-unknown"]
+hints = ["The import that brings `wasm_bindgen` and friends in: `use wasm_bindgen::prelude::*;`.", "The attribute on a plain export is `#[wasm_bindgen]`.", "Rename for JS: `js_name = cueCount`."]
+
+[why]
+q = "Why can `starts` return `Vec<u32>` directly?"
+options = ["Any Vec can cross", "A Vec of numbers crosses as a typed array (`Uint32Array`), copied into JS memory", "It's converted to JSON", "It can't; that's a bug"]
+answer = 1
+explain = "Vecs of numbers are copied into JS typed arrays. Vecs of structs need serde (next skill)."

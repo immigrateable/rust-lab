@@ -1,0 +1,11 @@
+id = "5.1-ex2"
+kind = "fill-the-gap"
+minutes = 6
+task = "Fill in the three `___`: make `shift_lines` a command whose errors reach JS as text, and register it."
+hints = ["The attribute is `#[tauri::command]`.", "The error must be serializable; a `String` is: `Result<String, String>`.", "Register it by path: `generate_handler![commands::shift_lines]`."]
+
+[why]
+q = "JS passes `offsetMs` but the parameter is `offset_ms`. Why does it work?"
+options = ["Luck", "Tauri converts camelCase argument keys to snake_case parameter names by default", "serde ignores case", "It doesn't"]
+answer = 1
+explain = "Each side keeps its naming style; the command glue maps between them."

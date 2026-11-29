@@ -1,0 +1,11 @@
+{
+  "manifest_version": ___,
+  "name": "RustDub",
+  "version": "0.1.0",
+  "action": { "default_title": "RustDub" },
+  "background": { ___: "background.js", "type": "module" },
+  "content_scripts": [
+    { "matches": ___, "js": ["content.js"] }
+  ],
+  "permissions": ["storage"]
+}

@@ -1,0 +1,5 @@
+task = "Write `Version::parse` and its ordering: semver with an optional pre-release (`1.2.0-beta.2`), where a pre-release sorts before its release."
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

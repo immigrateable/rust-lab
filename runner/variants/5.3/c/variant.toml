@@ -1,0 +1,5 @@
+task = "Write `capability`: build a capability JSON object, and `problems`: list what's wrong with one."
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

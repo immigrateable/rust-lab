@@ -1,0 +1,6 @@
+task = "The input is JSON Lines: one JSON cue per line. Write `parse_lines`, which keeps every good cue and reports each bad line with its 1-based line number, without stopping at the first error. Blank lines are skipped."
+banned = ["unwrap()", "expect("]
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

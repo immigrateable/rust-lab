@@ -1,0 +1,11 @@
+id = "5.3-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines into `resolve_in`: refuse absolute paths, refuse any `..` part, and otherwise join the name to the base folder."
+hints = ["Turn the text into a path first: `let rel = Path::new(name);`.", "Both checks come before the join, and the function ends with `Ok(base.join(rel))`."]
+
+[why]
+q = "Why check `is_absolute()` before joining?"
+options = ["Speed", "`base.join(\"/etc/hosts\")` replaces the base entirely, so an absolute name would point anywhere", "join panics on absolute paths", "Windows only"]
+answer = 1
+explain = "Path::join treats an absolute argument as a fresh start. Validate before you build the path."

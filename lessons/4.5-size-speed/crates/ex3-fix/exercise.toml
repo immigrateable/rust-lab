@@ -1,0 +1,12 @@
+id = "4.5-ex3"
+kind = "fix-the-bug"
+minutes = 8
+task = "Both functions give the right answers but allocate on every call, and they run every frame. Make `is_song` and `active_count` allocation-free without changing results."
+targets = ["wasm32-unknown-unknown"]
+hints = ["`to_lowercase()` builds a new String. For an ASCII word, `kind.eq_ignore_ascii_case(\"song\")` compares in place.", "`collect::<Vec<_>>().len()` builds a Vec only to measure it. `.count()` on the filtered iterator gives the same number."]
+
+[why]
+q = "Why do allocations matter more in a per-frame function?"
+options = ["They don't", "60 calls a second times every cue adds up to thousands of allocations a second, which costs time and causes garbage-like pauses", "wasm can't allocate", "Only on mobile"]
+answer = 1
+explain = "Small costs multiplied by frame rate and cue count become visible stutter."

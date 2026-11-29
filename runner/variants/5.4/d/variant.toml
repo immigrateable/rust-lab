@@ -1,0 +1,5 @@
+task = "Write `manifest`: build the updater manifest JSON for a release from its built artifacts, keyed by platform."
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

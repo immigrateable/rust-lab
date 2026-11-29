@@ -1,0 +1,5 @@
+task = "Write `check_identifier`: is this a valid bundle identifier (reverse-DNS, as macOS and Tauri require)?"
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

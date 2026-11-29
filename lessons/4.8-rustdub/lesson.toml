@@ -1,0 +1,6 @@
+id = "4.8"
+title = "Project: the RustDub extension"
+phase = 4
+week = 16
+prereqs = ["4.7"]
+project = true

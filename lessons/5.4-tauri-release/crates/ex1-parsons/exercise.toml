@@ -1,0 +1,11 @@
+id = "5.4-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines into `parse`: split on dots, read three numbers, and refuse anything with more parts."
+hints = ["Make an iterator of parsed parts first: `let mut it = v.split('.').map(|p| p.parse::<u64>().ok());`.", "`it.next()??` takes the next part (None when missing) and its number (None when not a number). After three, `it.next().is_none()` must hold."]
+
+[why]
+q = "Why compare `(u64, u64, u64)` tuples instead of strings?"
+options = ["Tuples are faster", "Tuples compare part by part as numbers, so (1, 10, 0) > (1, 9, 3); strings compare character by character", "Strings can't be compared", "Style"]
+answer = 1
+explain = "Rust tuples are ordered lexicographically by their fields, which is exactly version order for numbers."

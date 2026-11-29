@@ -1,0 +1,87 @@
+id = "5.4"
+title = "Packaging and updates"
+phase = 5
+week = 18
+prereqs = ["5.3"]
+try_reveal = "Versions are numbers, not text: compared as strings, \"1.10.0\" sorts before \"1.9.0\" because '1' < '9'. Split on dots and compare each part as a number, which is what semver does (`(major, minor, patch)` tuples compare correctly)."
+
+[learn_check]
+q = "What does the Tauri updater download to decide whether to update?"
+options = ["The whole new app", "A small JSON manifest (version, notes, and per-platform URL + signature); only if the version is newer does it fetch the bundle", "The git log", "Nothing; it always updates"]
+answer = 1
+explain = "The manifest is cheap to check. The signature is verified with the public key in tauri.conf.json before installing."
+
+[[review]]
+q = "Where are the app's name, version and identifier set?"
+options = ["main.rs", "`tauri.conf.json`: `productName`, `version`, `identifier` (reverse-DNS like com.multiaki.subdesk)", "Cargo.toml only", "In the installer"]
+answer = 1
+
+[[review]]
+q = "What does `cargo tauri build` produce?"
+options = ["Only a binary", "Platform bundles: .app/.dmg on macOS, .msi/.exe on Windows, .deb/.AppImage on Linux, per `bundle.targets`", "A web page", "A Docker image"]
+answer = 1
+
+[[review]]
+q = "Why are updates signed?"
+options = ["Speed", "So the app installs only bundles made by you: the updater checks the signature against your public key before installing", "Required by Apple", "To compress them"]
+answer = 1
+
+[[review]]
+q = "In an updater manifest, what are the platform keys like?"
+options = ["mac, win, linux", "`<os>-<arch>`, e.g. `darwin-aarch64`, `darwin-x86_64`, `windows-x86_64`, `linux-x86_64`", "Version numbers", "File names"]
+answer = 1
+
+[[review]]
+q = "Is 1.2.0-beta.1 newer than 1.2.0?"
+options = ["Yes", "No: a pre-release comes before its release in semver", "They're equal", "Depends on the date"]
+answer = 1
+
+[[prove_questions]]
+q = "An update check says 1.9.0 is newer than 1.10.0. The code compares version strings. Fix?"
+options = ["Pad with zeros", "Parse each dot-separated part as a number and compare the tuples", "Compare lengths first", "Sort alphabetically"]
+answer = 1
+
+[[prove_questions]]
+q = "The manifest has `darwin-aarch64` and `windows-x86_64`; the user is on an Intel Mac. What should the updater do?"
+options = ["Download darwin-aarch64", "Report no update for this platform (`darwin-x86_64` is missing)", "Pick any", "Crash"]
+answer = 1
+
+[[prove_questions]]
+q = "Which is a valid bundle identifier?"
+options = ["`SubDesk`", "`com.multiaki.subdesk`", "`com.multiaki.sub desk`", "`.com.multiaki`"]
+answer = 1
+
+[[prove_questions]]
+q = "Where does the updater's public key go?"
+options = ["Into the manifest", "`plugins.updater.pubkey` in tauri.conf.json; the private key stays secret, used only when building", "In the source code as a constant", "Nowhere"]
+answer = 1
+
+[[prove_questions]]
+q = "A tauri.conf.json key is misspelled (`productname`). How would you catch it before building?"
+options = ["You can't", "Deserialize into a struct with `#[serde(deny_unknown_fields)]` in a test, or validate against the schema", "Run the app", "Grep"]
+answer = 1
+
+[[prove_questions]]
+q = "Show the release notes for every version between the installed one and the newest. What do you need?"
+options = ["Only the newest notes", "All releases with versions, filtered to installed < v <= newest, sorted by version", "The git history", "The bundle"]
+answer = 1
+
+[[cards]]
+front = "Release settings?"
+back = "tauri.conf.json: `productName`, `version`, `identifier`, `bundle.active`, `bundle.targets`, `bundle.icon`."
+
+[[cards]]
+front = "Build installers?"
+back = "`cargo install tauri-cli`, then `cargo tauri build` (on each OS you ship, or in CI)."
+
+[[cards]]
+front = "Updater manifest?"
+back = "`{ version, notes, pub_date, platforms: { \"darwin-aarch64\": { signature, url }, ... } }`"
+
+[[cards]]
+front = "Compare versions?"
+back = "Parse `major.minor.patch` into numbers; a pre-release (`-beta.1`) sorts before the release."
+
+[[cards]]
+front = "Sign updates?"
+back = "`cargo tauri signer generate`; public key in config, private key as a build secret."

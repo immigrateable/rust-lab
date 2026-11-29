@@ -1,0 +1,11 @@
+id = "4.7-ex2"
+kind = "fill-the-gap"
+minutes = 8
+task = "Fill in the three `___` in `ext/background.js`: pick the handler by the message's type, save to local storage, and keep the reply channel open while saving."
+hints = ["Messages carry their kind in `msg.type`.", "Storage area: `chrome.storage.local.set({...})`.", "The listener replies after the save finishes, so it must `return true`."]
+
+[why]
+q = "What happens if the `setOffset` branch returns false (or nothing)?"
+options = ["Nothing changes", "Chrome closes the reply channel right away; the later `reply(...)` is lost and the sender gets undefined", "The save fails", "It throws"]
+answer = 1
+explain = "Returning true is how a listener says \"I'll answer asynchronously\"."

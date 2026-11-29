@@ -1,3 +1,8 @@
 [alias]
 # `cargo course <cmd>` works without installing the binary.
 course = "run -q -p course-cli --"
+
+# Phase 4: `cargo test --target wasm32-unknown-unknown` runs tests in Node through this runner
+# (`cargo install wasm-bindgen-cli`, the same version as the wasm-bindgen crate).
+[target.wasm32-unknown-unknown]
+runner = "wasm-bindgen-test-runner"

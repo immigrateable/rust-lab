@@ -1,0 +1,87 @@
+id = "4.2"
+title = "Data across the JS boundary"
+phase = 4
+week = 13
+prereqs = ["4.1"]
+try_reveal = "A `JsValue` can be any JavaScript value: a number, a string, an object, undefined. Rust can't just convert it into `u32` (E0277). Ask for what you expect, `v.as_f64()` gives `Option<f64>`, or deserialize whole objects with `serde_wasm_bindgen::from_value::<T>(v)?`."
+
+[learn_check]
+q = "`serde_wasm_bindgen::from_value::<Vec<Cue>>(v)` gets a JS array of objects. What does it return when a field is missing?"
+options = ["A Cue with zero values", "An Err describing the problem, which `?` can turn into a thrown JS error", "A panic", "undefined"]
+answer = 1
+explain = "Same as serde_json: the shape is checked. Use `#[serde(default)]` for fields that may be missing."
+
+[[review]]
+q = "What is a `JsValue`?"
+options = ["A Rust number", "A handle to any JavaScript value; inspect it with `as_f64`, `as_string`, `is_undefined`, or deserialize it", "A JSON string", "A pointer into Rust memory"]
+answer = 1
+
+[[review]]
+q = "How do you return a Rust struct to JS as a plain object?"
+options = ["`#[wasm_bindgen]` on every field", "Derive Serialize and return `serde_wasm_bindgen::to_value(&x)?` as `JsValue`", "Return a String of JSON only", "It's impossible"]
+answer = 1
+
+[[review]]
+q = "A `HashMap<String, u32>` passed through `to_value` arrives in JS as?"
+options = ["A plain object", "A JS `Map` by default; use `Serializer::json_compatible()` for a plain object", "An array", "A string"]
+answer = 1
+
+[[review]]
+q = "Why `Result<T, JsError>` in exported functions?"
+options = ["Style", "`JsError` turns any Rust error into a JS Error with its message; `?` converts errors that implement std::error::Error", "It's required", "JsError is faster"]
+answer = 1
+
+[[review]]
+q = "Where do tests that use JsValue run?"
+options = ["Natively with cargo test", "In wasm: `cargo test --target wasm32-unknown-unknown` with wasm-bindgen-test-runner (Node), tests marked `#[wasm_bindgen_test]`", "Only in Chrome", "Nowhere"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0277]: `?` couldn't convert the error to `String`, on `serde_wasm_bindgen::from_value(v)?` in a fn returning `Result<JsValue, String>`. Fix?"
+options = ["`.unwrap()`", "Return `Result<JsValue, JsError>`: JsError has From for every std error, and JS gets a real Error", "Return `Option`", "`as String`"]
+answer = 1
+
+[[prove_questions]]
+q = "JS code reads `result.counts.ana` but gets undefined, though the Rust HashMap has \"ana\". Why?"
+options = ["Wrong key case", "The map became a JS `Map` (`result.counts.get('ana')` works); serialize with `Serializer::json_compatible()` to get a plain object", "HashMaps can't cross", "serde dropped it"]
+answer = 1
+
+[[prove_questions]]
+q = "Read an optional `title` from an unknown JS object without a struct. Which call?"
+options = ["`v.title`", "`js_sys::Reflect::get(&v, &\"title\".into())` then `.as_string()`", "`v.as_string()`", "`JSON.parse`"]
+answer = 1
+
+[[prove_questions]]
+q = "Rust field `start_ms`, JS expects `startMs`. With serde-wasm-bindgen:"
+options = ["Rename the Rust field", "`#[serde(rename_all = \"camelCase\")]` on the struct, same as for JSON", "`#[wasm_bindgen(js_name)]` on the field", "Not possible"]
+answer = 1
+
+[[prove_questions]]
+q = "Passing 50,000 cues to JS every frame is slow. Best fix?"
+options = ["Nothing to do", "Keep the cues in Rust (a `#[wasm_bindgen]` struct) and pass only what JS needs each frame, like the current text", "Use JSON strings instead", "More threads"]
+answer = 1
+
+[[prove_questions]]
+q = "How does a test check what a thrown error says?"
+options = ["It can't", "Take the Err, convert to JsValue, then `js_sys::Error::from(v).message()`", "Read the console", "Parse a String"]
+answer = 1
+
+[[cards]]
+front = "JS object in, Rust struct out?"
+back = "`let x: T = serde_wasm_bindgen::from_value(v)?;` with `T: Deserialize`."
+
+[[cards]]
+front = "Rust struct out as a JS object?"
+back = "`Ok(serde_wasm_bindgen::to_value(&x)?)`; maps as objects: `x.serialize(&Serializer::json_compatible())`."
+
+[[cards]]
+front = "Inspect a JsValue?"
+back = "`as_f64()`, `as_string()`, `as_bool()`, `is_undefined()`, `js_sys::Reflect::get(&v, &\"k\".into())`."
+
+[[cards]]
+front = "Errors to JS?"
+back = "`Result<T, JsError>`; `JsError::new(\"msg\")`; `?` converts std errors."
+
+[[cards]]
+front = "Test JS-facing code?"
+back = "`#[wasm_bindgen_test]` tests, `cargo test --target wasm32-unknown-unknown` with wasm-bindgen-test-runner."

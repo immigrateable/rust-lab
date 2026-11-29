@@ -1,0 +1,4 @@
+task = "Write `fetch_all`: fetch every name at the same time and return the results in the input order."
+
+[dependencies]
+tokio = '{ version = "1", features = ["full", "test-util"] }'

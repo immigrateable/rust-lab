@@ -1,0 +1,10 @@
+task = "Write `parse_ranges`: JS passes an array of strings like \"100-250\"; return the durations as numbers. The first bad entry throws an Error `entry <index>: bad range`."
+targets = ["wasm32-unknown-unknown"]
+wasm_tests = true
+
+[dependencies]
+wasm-bindgen = "=0.2.130"
+serde = '{ version = "1", features = ["derive"] }'
+serde-wasm-bindgen = "0.6"
+js-sys = "0.3"
+wasm-bindgen-test = "0.3"

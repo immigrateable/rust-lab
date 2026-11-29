@@ -1,0 +1,2 @@
+task = "Write `sum_with_progress`: sum the items on several threads and add 1 to `progress` for every item handled, so another thread can watch it grow."
+required = ["fetch_add", "thread::"]

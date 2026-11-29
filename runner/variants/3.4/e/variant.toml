@@ -1,0 +1,2 @@
+task = "Write a two-stage pipeline: one thread parses lines into numbers (skipping bad lines), a second doubles them, and the caller collects the results in order."
+required = ["mpsc", "thread::spawn"]

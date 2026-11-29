@@ -1,0 +1,15 @@
+[package]
+name = "subtool"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+subcore = { path = "../../../2.8-subcore/crates/subcore" }
+clap = { version = "4", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["blocking"] }
+
+[dev-dependencies]
+testkit = { path = "../../../../testkit" }

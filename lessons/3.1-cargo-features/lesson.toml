@@ -1,0 +1,87 @@
+id = "3.1"
+title = "Cargo workspaces and features"
+phase = 3
+week = 9
+prereqs = ["2.8"]
+try_reveal = "`to_json` only exists when the `json` feature is on (`#[cfg(feature = \"json\")]`), and a plain `cargo run` builds without it: E0425, with a note that the item is gated behind `json`. Run with `--features json`, or gate the call the same way."
+
+[learn_check]
+q = "`serde_json = { version = \"1\", optional = true }` and `json = [\"dep:serde_json\"]`. When is serde_json compiled?"
+options = ["Always", "Only when the `json` feature is on", "Only in tests", "Never: optional deps are ignored"]
+answer = 1
+explain = "An optional dependency is built only when a feature turns it on. That keeps the default build small."
+
+[[review]]
+q = "What does `#[cfg(feature = \"json\")]` above a function do?"
+options = ["Runs it only when JSON is passed", "Compiles the function only when the `json` feature is on; otherwise it doesn't exist", "Logs a warning", "Marks it deprecated"]
+answer = 1
+
+[[review]]
+q = "`cfg!(feature = \"json\")` vs `#[cfg(feature = \"json\")]`?"
+options = ["Same thing", "`cfg!` is a true/false value in code that always compiles both branches; `#[cfg]` removes the item entirely", "`cfg!` is for tests only", "`#[cfg]` is evaluated at run time"]
+answer = 1
+
+[[review]]
+q = "How do you run the tests with a feature on?"
+options = ["`cargo test json`", "`cargo test --features json`", "`FEATURE=json cargo test`", "Edit Cargo.toml every time"]
+answer = 1
+
+[[review]]
+q = "What is a Cargo workspace for?"
+options = ["Running crates in parallel", "Several crates in one repo sharing one Cargo.lock and target dir, depending on each other by path", "Publishing to crates.io", "Separating tests"]
+answer = 1
+
+[[review]]
+q = "`pub use crate::time::parse_ms;` at the top of lib.rs. What does it give users?"
+options = ["Nothing", "They can write `mycrate::parse_ms` without knowing the module layout", "It makes `time` private", "It copies the function"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0425]: cannot find function `to_json` in this scope, note: the item is gated behind the `json` feature. The call is in `summary`, which must work in every build. Fix?"
+options = ["Remove the cfg from `to_json`", "Gate the JSON part of `summary` too: `#[cfg(feature = \"json\")]` on that statement, or a separate cfg'd version", "Add `json` to every Cargo.toml", "Call it with `unsafe`"]
+answer = 1
+
+[[prove_questions]]
+q = "clippy: unexpected `cfg` condition value: `jsn`. What's wrong?"
+options = ["clippy is too strict", "The feature name is misspelled; Cargo only knows the features listed in `[features]`, so `jsn` is never on", "cfg needs quotes removed", "Features must be uppercase"]
+answer = 1
+
+[[prove_questions]]
+q = "`full = [\"json\", \"stats\"]` in `[features]`. What does `cargo build --features full` turn on?"
+options = ["Only `full`", "`full`, `json` and `stats`: a feature can enable other features", "Nothing until default is set", "All features in the workspace"]
+answer = 1
+
+[[prove_questions]]
+q = "Which line makes `serde_json` available only with the `json` feature?"
+options = ["`[features] json = [\"serde_json\"]` with a normal dependency", "`serde_json = { version = \"1\", optional = true }` plus `json = [\"dep:serde_json\"]`", "`#[cfg(feature = \"json\")] extern crate serde_json;` only", "`[dev-dependencies] serde_json`"]
+answer = 1
+
+[[prove_questions]]
+q = "You want `variant::prelude::*` to bring in `Cue` and `parse_ms`. What goes in lib.rs?"
+options = ["`mod prelude;`", "`pub mod prelude { pub use crate::cue::Cue; pub use crate::time::parse_ms; }`", "`use prelude::*;`", "`#[prelude]` on each item"]
+answer = 1
+
+[[prove_questions]]
+q = "A function must exist in both builds but act differently with `fast`. Which is right?"
+options = ["Two functions with the same name, one `#[cfg(feature = \"fast\")]` and one `#[cfg(not(feature = \"fast\"))]`", "Two functions with the same name and no cfg", "`if feature(\"fast\")` at run time", "A trait"]
+answer = 0
+
+[[cards]]
+front = "Feature-only code?"
+back = "`#[cfg(feature = \"json\")]` on the item; `cargo test --features json` to test it."
+
+[[cards]]
+front = "Optional dependency?"
+back = "`dep = { version = \"1\", optional = true }` and `[features] json = [\"dep:dep\"]`."
+
+[[cards]]
+front = "Branch on a feature inside a function?"
+back = "`if cfg!(feature = \"json\") { ... }`: both branches must compile."
+
+[[cards]]
+front = "Workspace?"
+back = "Root Cargo.toml with `[workspace] members = [\"crates/*\"]`; crates use each other via `path = \"../core\"`."
+
+[[cards]]
+front = "Clean public API over modules?"
+back = "`pub use` re-exports, or a `pub mod prelude { pub use ...; }`."

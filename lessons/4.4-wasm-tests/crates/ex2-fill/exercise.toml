@@ -1,0 +1,13 @@
+id = "4.4-ex2"
+kind = "fill-the-gap"
+minutes = 6
+task = "Fill in the two `___` so the same test runs natively (`cargo test`) and in wasm (`--target wasm32-unknown-unknown`). The check runs both."
+targets = ["wasm32-unknown-unknown"]
+wasm_tests = true
+hints = ["Natively the attribute is the built-in `test`: `#[cfg_attr(not(target_arch = \"wasm32\"), test)]`.", "In wasm it is `wasm_bindgen_test::wasm_bindgen_test`, under `cfg_attr(target_arch = \"wasm32\", ...)`."]
+
+[why]
+q = "Why run pure tests on both targets instead of only natively?"
+options = ["Twice the safety for free", "wasm32 is a 32-bit target: integer sizes (usize) and float details can differ, so a test that passes natively can still fail in the browser", "Native tests are wrong", "wasm is faster"]
+answer = 1
+explain = "usize is 32 bits in wasm32. Running the same tests there catches overflow and size assumptions."

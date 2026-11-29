@@ -1,0 +1,6 @@
+task = "Write `class_names` (pure: the CSS classes for a caption) and `apply_classes`, which sets them on an element."
+targets = ["wasm32-unknown-unknown"]
+
+[dependencies]
+wasm-bindgen = "=0.2.130"
+web-sys = '{ version = "0.3", features = ["Element"] }'

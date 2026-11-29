@@ -1,0 +1,6 @@
+task = "Write `total_ms` inside a span that declares an empty `result` field, fill it in once the total is known, then log \"done\" at info so the line shows the result."
+required = ["record("]
+
+[dependencies]
+tracing = "0.1"
+tracing-subscriber = "0.3"

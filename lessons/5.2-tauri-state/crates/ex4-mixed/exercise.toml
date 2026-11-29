@@ -1,0 +1,12 @@
+id = "5.2-ex4"
+kind = "mixed"
+minutes = 15
+task = "Write an editor with undo: `set_cues`, `edit` and `undo` change the shared `Editor` and emit `cues-changed` with the new list after each change; `cues` reads it. Shared state needs a Mutex (3.4)."
+interleaves = "3.4"
+hints = ["Threads (3.4): commands may run on different threads, so manage `Mutex<Editor>` and keep each lock short: compute the new list inside a block, then emit after the guard is dropped.", "Undo: before every change push a copy of the current `cues` onto `history`; `undo` pops it back (or returns Err(\"nothing to undo\")).", "`edit` with an index past the end is Err(\"no cue <i>\") and changes nothing (no history entry, no event)."]
+
+[why]
+q = "Why emit after the lock is released?"
+options = ["Events need the lock", "A listener may call another command that locks the same Mutex; holding it while emitting can deadlock", "Emitting is slow", "Style"]
+answer = 1
+explain = "Never call out to unknown code while holding a lock."

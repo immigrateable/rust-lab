@@ -1,0 +1,87 @@
+id = "5.1"
+title = "Tauri commands"
+phase = 5
+week = 17
+prereqs = ["4.8"]
+try_reveal = "`generate_handler!` only accepts functions marked `#[tauri::command]`: the attribute writes the glue that reads arguments from JSON and sends the result back. Add `#[tauri::command]` above `greet`. In a library, keep commands inside a module (`pub mod commands`), because the attribute's helpers clash at the crate root."
+
+[learn_check]
+q = "JS calls `invoke('shift', { offsetMs: -500 })`. Which Rust parameter receives it?"
+options = ["`offsetMs: i64`", "`offset_ms: i64`: Tauri maps camelCase keys to snake_case parameters by default", "`args: Value` only", "`msg.offset`"]
+answer = 1
+explain = "Write idiomatic names on both sides; the default conversion connects them. `#[tauri::command(rename_all = \"snake_case\")]` changes it."
+
+[[review]]
+q = "What does a command's `Err` become in JS?"
+options = ["A panic", "A rejected promise from `invoke`, with the error serialized (so the error type must implement Serialize)", "undefined", "A console warning only"]
+answer = 1
+
+[[review]]
+q = "Where are commands registered?"
+options = ["In tauri.conf.json", "`Builder::invoke_handler(tauri::generate_handler![commands::a, commands::b])`, once with all of them", "In each command", "In JS"]
+answer = 1
+
+[[review]]
+q = "What's the difference between a sync and an `async` command?"
+options = ["None", "Sync commands run on the main thread and block it while they work; async ones run on the async runtime, so long work doesn't freeze the window", "async can't return values", "Only async can fail"]
+answer = 1
+
+[[review]]
+q = "Why test commands through `invoke` rather than calling the Rust function?"
+options = ["It's faster", "It checks the whole contract JS sees: argument names, JSON shapes, error serialization, registration", "Functions can't be called", "Tauri requires it"]
+answer = 1
+
+[[review]]
+q = "What does `tauri::test::mock_builder()` give you?"
+options = ["A real window", "An app on a mock runtime: commands, state and events work in tests without a webview", "A browser", "A packaged app"]
+answer = 1
+
+[[prove_questions]]
+q = "invoke rejects with \"invalid args `offset` for command `shift`: command shift missing required key offset\". JS sends `{ offsetMs }`. Fix?"
+options = ["Send `offset` from JS only", "Name the Rust parameter `offset_ms`, so the camelCase key `offsetMs` maps to it", "Add a default", "Use `Value`"]
+answer = 1
+
+[[prove_questions]]
+q = "error: the trait `Serialize` is not implemented for `std::io::Error`, on a command returning `Result<String, io::Error>`. Fix?"
+options = ["Unwrap instead", "Return `Result<String, String>` with `.map_err(|e| e.to_string())`, or a custom error that implements Serialize", "Derive Serialize on io::Error", "Make it async"]
+answer = 1
+
+[[prove_questions]]
+q = "error[E0255]: the name `__tauri_command_name_parse` is defined multiple times, in lib.rs. Fix?"
+options = ["Rename the function", "Move the commands into a module, e.g. `pub mod commands { ... }`, and register `commands::parse`", "Remove pub", "Use a macro"]
+answer = 1
+
+[[prove_questions]]
+q = "A command takes a struct `{ name, lang }` from JS. What does the struct need?"
+options = ["Nothing", "`#[derive(Deserialize)]` (and `#[serde(rename_all = \"camelCase\")]` if JS uses camelCase fields)", "`#[tauri::command]`", "Serialize only"]
+answer = 1
+
+[[prove_questions]]
+q = "JS sometimes omits `lang`. How should the Rust parameter look?"
+options = ["`lang: String` with a default", "`lang: Option<String>`: a missing key becomes None", "`lang: &str`", "Impossible"]
+answer = 1
+
+[[prove_questions]]
+q = "How does a custom error enum reach JS as a readable message?"
+options = ["Derive Debug", "`impl Serialize for Error` that serializes `self.to_string()`", "Return Box<dyn Error>", "Panic with the message"]
+answer = 1
+
+[[cards]]
+front = "A command?"
+back = "`#[tauri::command] fn shift(text: String, offset_ms: i64) -> Result<String, String>` in a module, registered with `generate_handler!`."
+
+[[cards]]
+front = "Call from JS?"
+back = "`import { invoke } from '@tauri-apps/api/core'; await invoke('shift', { text, offsetMs: -500 });`"
+
+[[cards]]
+front = "Errors to JS?"
+back = "`Result<T, E>` with `E: Serialize`; Err rejects the invoke promise. Strings are simplest."
+
+[[cards]]
+front = "Long work?"
+back = "`#[tauri::command] async fn ...` runs off the main thread."
+
+[[cards]]
+front = "Test a command?"
+back = "`let t = testkit::tauri::app(my_crate::setup); t.invoke(\"shift\", json!({...}))`"

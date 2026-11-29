@@ -1,0 +1,12 @@
+id = "3.5-ex4"
+kind = "mixed"
+minutes = 15
+task = "Write `gather`: one spawned task per job sends its name through a channel after its delay; collect names in arrival order, but stop at `limit_ms` from the start and return what arrived."
+interleaves = "3.4"
+hints = ["Channels (3.4), async version: `let (tx, mut rx) = tokio::sync::mpsc::channel(4);`, clone `tx` into each task, then `drop(tx)` so `recv` returns None when all tasks are done.", "One deadline for the whole wait: `let deadline = Instant::now() + Duration::from_millis(limit_ms);` then `while let Ok(Some(name)) = tokio::time::timeout_at(deadline, rx.recv()).await { ... }`.", "In the task, `let _ = tx.send(name).await;`: after the deadline nobody receives, and that's fine."]
+
+[why]
+q = "Why `drop(tx)` before receiving?"
+options = ["To free memory", "`recv` returns None only when every sender is gone; the copy held by `gather` would keep the loop waiting until the deadline", "Senders can't be used twice", "tokio requires it"]
+answer = 1
+explain = "Same rule as std channels: the channel is closed when the last Sender drops."

@@ -1,0 +1,4 @@
+task = "Write `fastest`: ask every mirror at the same time and return the first answer; the others are abandoned."
+
+[dependencies]
+tokio = '{ version = "1", features = ["full", "test-util"] }'

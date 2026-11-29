@@ -1,0 +1,5 @@
+task = "Write `count_word`: how many times `word` appears as a whole word (ASCII case-insensitive) in the text. No allocation."
+targets = ["wasm32-unknown-unknown"]
+
+[dependencies]
+wasm-bindgen = "=0.2.130"

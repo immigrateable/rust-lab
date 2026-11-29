@@ -1,0 +1,12 @@
+id = "4.5-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines into `render_into`: write the texts of the cues showing at `ms` into the caller's buffer, separated by newlines. After the first call, it must not allocate."
+targets = ["wasm32-unknown-unknown"]
+hints = ["`out.clear()` first: it empties the buffer but keeps its capacity.", "Push the separator before every text except the first: check `!out.is_empty()`."]
+
+[why]
+q = "Why does `out.clear()` avoid allocations on later calls?"
+options = ["It frees memory", "It sets the length to 0 but keeps the capacity, so pushing similar text fits without growing", "It shrinks the String", "It allocates once in advance"]
+answer = 1
+explain = "Capacity survives clear(). Reusing one buffer per frame turns many allocations into none."

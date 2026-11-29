@@ -1,0 +1,11 @@
+id = "3.7-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines into `convert`: count the timing lines, warn when there are none, log the result at info with a `cues` field, and return the count."
+hints = ["Count first: every other line uses `cues`.", "The function returns `cues`, so that line comes last, after the info event."]
+
+[why]
+q = "Why doesn't `convert` set up a subscriber?"
+options = ["It forgot", "It's library code: it only emits; the program (or a test) decides where events go, and only once", "Subscribers are automatic", "Spans need no subscriber"]
+answer = 1
+explain = "If a library installed a subscriber, every program using it would get that output and crash on its own setup."

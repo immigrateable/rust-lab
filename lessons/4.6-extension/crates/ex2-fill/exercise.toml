@@ -1,0 +1,11 @@
+id = "4.6-ex2"
+kind = "fill-the-gap"
+minutes = 6
+task = "Fill in the three `___` in `ext/manifest.json`: the manifest version, the key that names the background worker, and the pages the content script runs on (every YouTube page over https)."
+hints = ["Only version 3 loads now: `\"manifest_version\": 3` (a number, no quotes).", "MV3's background is one worker file: `\"service_worker\": \"background.js\"`.", "Match patterns: `\"matches\": [\"https://www.youtube.com/*\"]`."]
+
+[why]
+q = "Why does the background entry also say `\"type\": \"module\"`?"
+options = ["Chrome needs it for every worker", "So background.js may use `import` to load the wasm package", "It makes the worker persistent", "For TypeScript"]
+answer = 1
+explain = "Without it the worker is a classic script and `import` is a syntax error."

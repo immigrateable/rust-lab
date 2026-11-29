@@ -1,0 +1,12 @@
+id = "3.8-subtool"
+kind = "project"
+minutes = 300
+task = "Write `subtool::run`: the whole CLI from the brief, over your subcore. The tests run the real binary, so exit codes, standard output, standard error and the files written all count."
+requires = ["2.8-subcore"]
+hints = ["Shape: parse with `Cli::try_parse_from(args)`; on Err call `e.print()` and return 2 when `e.use_stderr()` (a real error) or 0 (help, version). Otherwise run a `fn exec(cmd: Cmd) -> Result<String, String>`: print Ok text to stdout and return 0, or `eprintln!(\"error: {msg}\")` and return 1.", "Set up logging once in `run` with `tracing_subscriber::fmt().with_writer(std::io::stderr).with_max_level(level).try_init()`: `try_init`, because tests may call it more than once in one process.", "batch: list and sort the files, then `thread::scope`, one `s.spawn` per file returning `Result<(), String>`; count the Oks, `error!(file = %path.display(), error = %msg, \"convert failed\")` for each Err. fetch: `reqwest::blocking::get(&url)`, check `status().is_success()`, then `.text()` and `subcore::detect(&text).parse(&text)`."]
+
+[why]
+q = "Why does `run` return an exit code instead of calling `std::process::exit` inside?"
+options = ["exit is unsafe", "So `run` can finish its work, drop and flush everything, and stay testable; only main turns the code into the process status", "Exit codes can't be returned from main", "Style"]
+answer = 1
+explain = "`process::exit` skips destructors, so buffered output can be lost. Returning the code keeps one exit point."

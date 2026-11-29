@@ -1,0 +1,87 @@
+id = "4.5"
+title = "Size and speed"
+phase = 4
+week = 15
+prereqs = ["4.4"]
+try_reveal = "Every `to_string`, `format!` and `collect` allocates, and in a function called on every video frame that adds up. The fix keeps the logic and drops the allocations: compare `&str`s directly (`eq_ignore_ascii_case`), count with `.count()` instead of collecting, and write into a buffer you reuse."
+
+[learn_check]
+q = "Which settings in `[profile.release]` shrink a .wasm file most?"
+options = ["`debug = true`", "`opt-level = \"z\"`, `lto = true`, `codegen-units = 1`, `panic = \"abort\"`, then `wasm-opt -Oz`", "`incremental = true`", "None; size is fixed"]
+answer = 1
+explain = "Optimize for size, let the linker see everything, drop unwinding code, then let wasm-opt squeeze the binary."
+
+[[review]]
+q = "Why pass `&str` into an exported function rather than `String`?"
+options = ["No difference", "Both copy the JS string into wasm once; inside Rust, `&str` lets you work on it without another copy", "String is faster", "&str is required"]
+answer = 1
+
+[[review]]
+q = "A function runs 60 times a second and returns a fresh `String` each time. Cheaper?"
+options = ["Nothing to do", "Write into a `&mut String` the caller reuses: `out.clear()` keeps the capacity, so no new allocation", "Use `format!`", "Return `&'static str` always"]
+answer = 1
+
+[[review]]
+q = "`lines.iter().filter(...).collect::<Vec<_>>().len()` vs `.count()`?"
+options = ["Same", "`count()` gives the number without building a Vec: no allocation", "collect is faster", "count only works on slices"]
+answer = 1
+
+[[review]]
+q = "Why does `format!` add size to a wasm binary?"
+options = ["It doesn't", "It pulls in Rust's formatting machinery (several KB); hot or size-critical paths can use `push_str` and number-to-text helpers", "It uses threads", "It's only in debug"]
+answer = 1
+
+[[review]]
+q = "Finding the cue at time t in 10,000 sorted cues, 60 times a second. Best?"
+options = ["Linear search every time", "Binary search: `cues.partition_point(|c| c.start <= t)`, O(log n)", "A HashMap by ms", "Sort every time"]
+answer = 1
+
+[[prove_questions]]
+q = "A test says your function made 3 allocations where 0 are allowed. It does `text.to_lowercase() == \"song\"`. Fix?"
+options = ["Allow 3", "`text.eq_ignore_ascii_case(\"song\")`: compares without making a new String", "Use `format!`", "Clone first"]
+answer = 1
+
+[[prove_questions]]
+q = "`out.clear(); for c in cues { out.push_str(&c.text); }`. On the second call with similar input, how many allocations?"
+options = ["One per cue", "Usually 0: clear keeps the capacity from the first call", "Always 1", "Two"]
+answer = 1
+
+[[prove_questions]]
+q = "Building a result of known size, one allocation:"
+options = ["`String::new()` then push", "`String::with_capacity(total_len)` then `push_str`, or `Vec::with_capacity(n)`", "`format!` in a loop", "`concat` of formats"]
+answer = 1
+
+[[prove_questions]]
+q = "`cues.partition_point(|c| c.start_ms <= t)` returns?"
+options = ["The cue at t", "How many cues start at or before t; the candidate is the one just before that index", "A bool", "A Range"]
+answer = 1
+
+[[prove_questions]]
+q = "Trimming every caption in a `Vec<String>` without new allocations:"
+options = ["`*s = s.trim().to_string()`", "Shorten in place: `s.truncate(s.trim_end().len())` and `s.drain(..start)` for leading spaces", "`s.clone().trim()`", "Not possible"]
+answer = 1
+
+[[prove_questions]]
+q = "Where do size settings for the .wasm go?"
+options = ["In each crate's lib.rs", "`[profile.release]` of the workspace root Cargo.toml, plus `wasm-opt` (wasm-pack runs it for you)", "In JavaScript", "In rust-toolchain.toml"]
+answer = 1
+
+[[cards]]
+front = "Small .wasm?"
+back = "`[profile.release] opt-level = \"z\", lto = true, codegen-units = 1, panic = \"abort\", strip = true`, then `wasm-opt -Oz`."
+
+[[cards]]
+front = "Fewer allocations?"
+back = "Borrow (`&str`), count instead of collect, `with_capacity`, reuse buffers with `clear()`."
+
+[[cards]]
+front = "Hot path to JS?"
+back = "Keep data in Rust; pass small results across; avoid re-serializing big structures per frame."
+
+[[cards]]
+front = "Lookup in sorted cues?"
+back = "`let i = cues.partition_point(|c| c.start <= t); i.checked_sub(1).map(|i| &cues[i]).filter(|c| t < c.end)`"
+
+[[cards]]
+front = "Measure, don't guess?"
+back = "Count allocations in tests (testkit), check sizes with `ls -l pkg/*.wasm`, profile in the browser's Performance tab."

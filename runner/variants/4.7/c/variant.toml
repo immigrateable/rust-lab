@@ -1,0 +1,5 @@
+task = "Write `chunk` and `unchunk`: split a big text into storage items of at most `max` bytes each (never splitting a character) keyed `cues_0`, `cues_1`, ..., plus `cues_n` with the count; and join them back."
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

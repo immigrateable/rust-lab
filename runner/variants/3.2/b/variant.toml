@@ -1,0 +1,4 @@
+task = "Define the `subtool` command line with three subcommands as described, and write `parse`, which returns the parsed `Cmd`."
+
+[dependencies]
+clap = '{ version = "4", features = ["derive"] }'

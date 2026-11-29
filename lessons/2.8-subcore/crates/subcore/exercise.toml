@@ -1,0 +1,11 @@
+id = "2.8-subcore"
+kind = "project"
+minutes = 240
+task = "Write `subcore`: SRT and VTT parsing and writing behind a `Format` trait, then `format_for`, `detect`, `convert`, `shift`, `at`, and JSON for the browser. The brief above lists every rule; the tests go milestone by milestone."
+hints = ["Start with a helper that splits the input into blocks of non-blank lines and remembers each block's first line number (1-based): both formats use it. `str::lines` already drops the `\\r` of Windows line endings.", "One time parser for both formats: `fn parse_time(s: &str, sep: char, hours_optional: bool) -> Option<u64>`. Split off the milliseconds at `sep`, split the rest on ':', match the parts with a slice pattern (`[h, m, s]`, and `[m, s]` only when hours are optional), check the digit counts, then compute.", "`format_for` returns `Result<Box<dyn Format>, Error>`; `convert` is two lines with it: `let cues = detect(input).parse(input)?; Ok(format_for(to)?.write(&cues))`. `shift` can use `u64::saturating_add_signed`."]
+
+[why]
+q = "Why does `format_for` return `Box<dyn Format>` instead of `impl Format`?"
+options = ["Box is faster", "The type depends on a string known only at run time; `impl Format` must be one type chosen at compile time", "Traits can't be returned otherwise", "To allow cloning"]
+answer = 1
+explain = "`impl Trait` in return position is a single concrete type. Picking Srt or Vtt from user input needs a trait object."

@@ -1,0 +1,12 @@
+id = "3.7-ex4"
+kind = "mixed"
+minutes = 15
+task = "Write `upper_dir`: for each `.txt` file in a folder (sorted), write an uppercased copy as `.up`. A file that can't be read is logged as an error and skipped; an empty one is a warning and skipped. Each file is processed inside its own span, and a final info event gives the totals."
+interleaves = "3.3"
+hints = ["Files (3.3): collect and sort the `.txt` paths from `fs::read_dir`, then loop. Write with `fs::write(path.with_extension(\"up\"), text.to_uppercase())`.", "A span per file: `let _span = info_span!(\"file\", name = %path.display()).entered();` at the top of the loop body.", "`error!(error = %e, \"read failed\")`, `warn!(\"empty file\")`, and after the loop `info!(converted, skipped, \"done\")`."]
+
+[why]
+q = "Why log a read failure and continue instead of returning the error?"
+options = ["Errors don't matter", "In a batch job one bad file shouldn't stop the rest; the log keeps the detail, the return value the totals", "Logging is required", "io errors can't be returned"]
+answer = 1
+explain = "Decide per job: fail fast for a single file, keep going (and report) for a batch."

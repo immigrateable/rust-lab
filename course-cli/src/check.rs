@@ -4,6 +4,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use crate::catalog::Targets;
+
 pub enum Verdict {
     Pass,
     Fail { stage: &'static str, first: String },
@@ -20,6 +22,9 @@ pub struct Spec<'a> {
     pub required: &'a [String],
     pub test_features: &'a [String],
     pub mutants_min: Option<u32>,
+    /// Extra targets: build for them, and run the tests on wasm32 when asked (the runner is set
+    /// in .cargo/config.toml).
+    pub targets: &'a Targets,
 }
 
 /// Runs cargo in the course root. Returns success and stderr+stdout.
@@ -90,6 +95,28 @@ pub fn run(root: &Path, spec: &Spec) -> Verdict {
             return fail(
                 "Works",
                 format!("with --features {f}: {}", first_failure(&out)),
+            );
+        }
+    }
+    const WASM: &str = "wasm32-unknown-unknown";
+    if spec.targets.wasm_tests {
+        let (ok, out) = cargo_for(root, spec, "test", &["--target", WASM]);
+        if !ok {
+            return fail("Works", format!("on wasm32: {}", first_failure(&out)));
+        }
+    }
+    // A target already covered by the wasm test run needs no separate build.
+    for t in spec
+        .targets
+        .targets
+        .iter()
+        .filter(|t| !(spec.targets.wasm_tests && *t == WASM))
+    {
+        let (ok, out) = cargo_for(root, spec, "build", &["--quiet", "--lib", "--target", t]);
+        if !ok {
+            return fail(
+                "Works",
+                format!("building for {t}: {}", first_failure(&out)),
             );
         }
     }
@@ -264,9 +291,23 @@ pub fn first_failure(out: &str) -> String {
             msg.join("\n  ")
         );
     }
+    // wasm-bindgen-test-runner: "test name ... FAIL", then the thrown JS error's message.
+    if let Some(i) = lines.iter().position(|l| l.ends_with("... FAIL")) {
+        let test = lines[i]
+            .trim_start_matches("test ")
+            .trim_end_matches(" ... FAIL");
+        let js = lines
+            .iter()
+            .position(|l| l.contains("JS exception that was thrown"));
+        let msg = js.and_then(|j| lines.get(j + 1)).map_or("", |l| l.trim());
+        return format!("Test `{test}` failed\n  {msg}");
+    }
     lines
         .iter()
-        .find(|l| !l.trim().is_empty())
+        .find(|l| {
+            let t = l.trim();
+            !t.is_empty() && !t.starts_with("Compiling") && !t.starts_with("warning")
+        })
         .map_or_else(|| "unknown failure".to_string(), |l| (*l).to_string())
 }
 

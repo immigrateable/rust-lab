@@ -1,0 +1,11 @@
+id = "4.7-ex1"
+kind = "parsons"
+minutes = 6
+task = "Arrange the lines in `ext/settings.js` into `loadSettings`: read the stored settings, fill missing keys from `DEFAULTS`, and return them. The test runs it in Node with a stand-in chrome.storage."
+hints = ["`async function loadSettings() {` opens it: only an async function may `await`.", "`await chrome.storage.local.get('settings')` gives `{ settings: ... }` or `{}`; spread defaults first, stored values second, so stored ones win."]
+
+[why]
+q = "Why `{ ...DEFAULTS, ...stored }` and not just `stored`?"
+options = ["Style", "Settings saved by an older version miss keys added later; defaults fill exactly those, and stored values still win", "To copy the object", "chrome requires it"]
+answer = 1
+explain = "Merging over defaults makes reads safe across versions without a migration step for every new key."

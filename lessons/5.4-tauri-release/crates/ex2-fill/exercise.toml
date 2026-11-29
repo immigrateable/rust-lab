@@ -1,0 +1,11 @@
+id = "5.4-ex2"
+kind = "fill-the-gap"
+minutes = 6
+task = "Fill in the three `___` in `tauri.conf.json`: version 1.0.0, the identifier `com.multiaki.subdesk`, and bundle targets dmg and msi. The test reads the file with a strict serde struct."
+hints = ["Strings in JSON have quotes: `\"version\": \"1.0.0\"`.", "Identifiers are reverse-DNS: `\"com.multiaki.subdesk\"`.", "Targets are a list: `[\"dmg\", \"msi\"]`."]
+
+[why]
+q = "Why does the test use `deny_unknown_fields`?"
+options = ["Speed", "A misspelled key (like `productname`) would otherwise be ignored silently and the app would ship with defaults", "serde requires it", "To save memory"]
+answer = 1
+explain = "Strict parsing turns typos into test failures instead of surprises in production."

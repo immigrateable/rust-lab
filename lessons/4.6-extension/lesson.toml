@@ -1,0 +1,87 @@
+id = "4.6"
+title = "A Chrome extension (Manifest V3)"
+phase = 4
+week = 15
+prereqs = ["4.5"]
+try_reveal = "Chrome only loads Manifest V3 now. In V3 the background page is gone: `background` names one `service_worker` file (with `\"type\": \"module\"` to use `import`), and pages that load wasm need `'wasm-unsafe-eval'` in the extension_pages content security policy."
+
+[learn_check]
+q = "Where does the Rust/wasm code run in a subtitle extension?"
+options = ["Only in the content script", "Usually in the service worker (one copy, no page DOM) or loaded by the content script from a web-accessible URL; the content script handles the page's DOM", "In the manifest", "In the popup only"]
+answer = 1
+explain = "The service worker is the extension's long-lived logic; content scripts run inside each page and can't see the worker's memory, only send it messages."
+
+[[review]]
+q = "What does a content script have access to?"
+options = ["Everything the extension can do", "The page's DOM (in an isolated JS world) and a few chrome APIs like runtime.sendMessage and storage", "Nothing", "Other extensions"]
+answer = 1
+
+[[review]]
+q = "`\"background\": { \"service_worker\": \"background.js\", \"type\": \"module\" }`. What does `type: module` allow?"
+options = ["Nothing", "`import` statements in the worker, e.g. `import init from './pkg/rustdub.js'`", "DOM access", "Persistent background pages"]
+answer = 1
+
+[[review]]
+q = "Why `'wasm-unsafe-eval'` in the CSP?"
+options = ["To allow eval()", "MV3's default policy blocks compiling WebAssembly; this keyword allows wasm without allowing JS eval", "For speed", "It's optional"]
+answer = 1
+
+[[review]]
+q = "A content script wants to import `pkg/rustdub.js`. What must the manifest say?"
+options = ["Nothing", "List those files under `web_accessible_resources` for the pages it runs on", "permissions: [\"wasm\"]", "host_permissions only"]
+answer = 1
+
+[[review]]
+q = "How do you try an extension you're building?"
+options = ["Publish it", "chrome://extensions, turn on Developer mode, Load unpacked, pick the folder with manifest.json", "Run node", "Open the HTML file"]
+answer = 1
+
+[[prove_questions]]
+q = "Chrome says \"The 'manifest_version' key must be present and set to 3\" and \"background.scripts requires manifest version of 2 or lower\". Fix?"
+options = ["Downgrade Chrome", "`\"manifest_version\": 3` and `\"background\": { \"service_worker\": \"background.js\" }`", "Delete background", "Rename to manifest3.json"]
+answer = 1
+
+[[prove_questions]]
+q = "The worker throws \"CompileError: WebAssembly.instantiate(): Refused to compile... because 'wasm-unsafe-eval' is not an allowed source\". Fix?"
+options = ["Use eval", "Add `\"content_security_policy\": { \"extension_pages\": \"script-src 'self' 'wasm-unsafe-eval'; object-src 'self'\" }`", "Load wasm from a CDN", "Use MV2"]
+answer = 1
+
+[[prove_questions]]
+q = "A listener for runtime.onMessage replies after an `await`. What must it return?"
+options = ["Nothing", "`true`, so Chrome keeps the reply channel open until `sendResponse` is called", "A Promise always", "false"]
+answer = 1
+
+[[prove_questions]]
+q = "Which pattern matches every page on YouTube over https?"
+options = ["`youtube.com`", "`https://www.youtube.com/*`", "`*youtube*`", "`https://*.youtube.com`"]
+answer = 1
+
+[[prove_questions]]
+q = "Is `\"version\": \"1.02\"` valid?"
+options = ["Yes", "No: version parts are integers 0 to 65535 without leading zeros, at most four parts", "Only in MV2", "Only with a letter"]
+answer = 1
+
+[[prove_questions]]
+q = "Migrating MV2 to MV3, what happens to URL entries in `permissions`?"
+options = ["They stay", "They move to `host_permissions`; `permissions` keeps API names like `storage`", "They're deleted", "They go to content_scripts"]
+answer = 1
+
+[[cards]]
+front = "MV3 skeleton?"
+back = "`manifest_version: 3`, `name`, `version`, `action`, `background.service_worker`, `content_scripts[{matches, js}]`, `permissions`, `host_permissions`."
+
+[[cards]]
+front = "Load wasm in the worker?"
+back = "`\"type\": \"module\"` + `import init, { f } from './pkg/x.js'; await init();` and CSP `'wasm-unsafe-eval'`."
+
+[[cards]]
+front = "Async message reply?"
+back = "`chrome.runtime.onMessage.addListener((msg, sender, reply) => { work().then(reply); return true; });`"
+
+[[cards]]
+front = "Content script imports a module?"
+back = "`await import(chrome.runtime.getURL('pkg/x.js'))` and list it in `web_accessible_resources`."
+
+[[cards]]
+front = "Try it?"
+back = "chrome://extensions, Developer mode, Load unpacked; reload after each build."

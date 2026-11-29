@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>SubDesk</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 16px; }
+  li { margin: 4px 0; } input[type=text] { width: 60%; }
+</style>
+<p>
+  <input id="path" type="text" placeholder="/path/to/file.srt">
+  <button id="open">Open</button>
+  <input id="ms" type="number" value="-500" style="width: 6em"> ms <button id="shift">Shift</button>
+  <button id="undo">Undo</button> <button id="save">Save</button>
+</p>
+<p id="status"></p>
+<ol id="cues"></ol>
+<script src="main.js"></script>
+</html>

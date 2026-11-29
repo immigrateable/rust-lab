@@ -1,0 +1,5 @@
+task = "Write `migrate`: turn an MV2 manifest into MV3: version 3, a single background script becomes a module service worker, browser_action becomes action, and URL permissions move to host_permissions."
+
+[dependencies]
+serde = '{ version = "1", features = ["derive"] }'
+serde_json = "1"

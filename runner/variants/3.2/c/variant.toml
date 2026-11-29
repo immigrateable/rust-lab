@@ -1,0 +1,5 @@
+task = "`--format` takes one of three names, and `webvtt` must also be accepted for vtt. Make `Format` a clap value enum, define `Args`, and write `parse`."
+banned = ["FromStr", "match s"]
+
+[dependencies]
+clap = '{ version = "4", features = ["derive"] }'

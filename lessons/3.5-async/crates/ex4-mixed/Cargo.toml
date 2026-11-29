@@ -1,0 +1,11 @@
+[package]
+name = "async-mixed"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tokio = { version = "1", features = ["full", "test-util"] }
+
+[dev-dependencies]
+testkit = { path = "../../../../testkit" }

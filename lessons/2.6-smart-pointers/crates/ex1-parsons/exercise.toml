@@ -1,0 +1,11 @@
+id = "2.6-ex1"
+kind = "parsons"
+minutes = 8
+task = "Arrange the lines into `Expr::eval`. `Expr` is recursive: its parts sit behind `Box`, and `eval` calls itself on them."
+hints = ["`match self` opens the body; each arm handles one variant and the match closes with `}`.", "A `Box<Expr>` behaves like the Expr inside it: `a.eval()` works on `a: &Box<Expr>` because methods see through the Box."]
+
+[why]
+q = "Why are `Add`'s parts `Box<Expr>` and not `Expr`?"
+options = ["Box makes eval faster", "An Expr inside an Expr would make its size infinite; a Box is one pointer wide", "Box lets several owners share the part", "So the parts can be changed"]
+answer = 1
+explain = "The compiler must know every type's size. `Box<Expr>` is a fixed-size pointer to an Expr on the heap."

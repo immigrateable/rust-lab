@@ -1,0 +1,11 @@
+id = "3.4-ex2"
+kind = "fill-the-gap"
+minutes = 8
+task = "Workers write to one shared log. Fill in the three `___`: the log's type, each worker's own handle to it, and taking the lock."
+hints = ["Shared between threads and changed by them: `Arc<Mutex<Vec<String>>>`.", "Each thread needs its own Arc: `Arc::clone(&log)`, made before `move`.", "`log.lock()` returns a Result (Err only if another thread panicked while holding it): `log.lock().unwrap().push(...)`."]
+
+[why]
+q = "Why clone the Arc before `thread::spawn(move || ...)`?"
+options = ["To copy the Vec", "`move` takes ownership; each thread needs its own Arc pointing at the same Mutex, and the original stays for reading at the end", "Arc requires it", "To make it faster"]
+answer = 1
+explain = "Cloning an Arc copies a pointer and bumps a thread-safe counter. All clones share one log."
